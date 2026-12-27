@@ -12,9 +12,7 @@ import com.example.coreapp.plain.Widget;
 import com.example.coreapp.gadgets.replaced.ReplacedApp;
 import com.example.coreapp.gadgets.replaced.SiteGadget;
 import jakarta.persistence.EntityManagerFactory;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -25,9 +23,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class DefaultEntityIT {
 
     private static ConfigurableApplicationContext start(Class<?> app) {
-        return new SpringApplicationBuilder(app)
-                .properties("spring.datasource.url=jdbc:h2:mem:" + UUID.randomUUID())
-                .run();
+        return DocsAssertions.start(app);
     }
 
     private static boolean managed(ConfigurableApplicationContext ctx, Class<?> type) {
@@ -38,6 +34,14 @@ class DefaultEntityIT {
     private static int tables(ConfigurableApplicationContext ctx, String name) {
         return ctx.getBean(JdbcTemplate.class).queryForObject(
                 "select count(*) from INFORMATION_SCHEMA.TABLES where TABLE_NAME = ?", Integer.class, name);
+    }
+
+    /** The shared test database holds other tests' tables, which closing one of these apps would drop. */
+    @Test
+    void eachAppHasItsOwnDatabase() {
+        try (var ctx = start(KeptApp.class)) {
+            assertThat(ctx.getEnvironment().getProperty("spring.datasource.url")).doesNotContain("mem:core");
+        }
     }
 
     @Test

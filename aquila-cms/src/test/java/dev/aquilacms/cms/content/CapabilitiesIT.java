@@ -45,6 +45,8 @@ class CapabilitiesIT {
         assertThat(trashed.isTrashed()).isTrue();
         assertThat(repository.findAll(SoftDeletable.<TestAuthor>notTrashed()))
                 .extracting(TestAuthor::getName)
-                .containsExactly("Kept");
+                // Other tests share this database and leave authors behind, so only these two names are checked.
+                .contains("Kept")
+                .doesNotContain("Trashed");
     }
 }

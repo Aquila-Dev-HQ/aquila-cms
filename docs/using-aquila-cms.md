@@ -10,18 +10,13 @@ If you are new to Spring Boot: section 10 says in a few words what the main Spri
 
 ## 1. Install the dependency
 
-The module is not on Maven Central yet. Install it into your local Maven repository, then depend on it:
-
-```bash
-cd aquila-cms
-mvn install            # add -DskipTests to go faster
-```
+The module is on Maven Central. Add it to your site's `pom.xml`:
 
 ```xml
 <dependency>
   <groupId>dev.aquila-cms</groupId>
   <artifactId>aquila-cms</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
 </dependency>
 ```
 

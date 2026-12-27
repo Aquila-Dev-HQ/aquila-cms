@@ -6,15 +6,17 @@ modules build on.
 
 The other repositories:
 
-- [`aquila-page`](https://github.com/Aquila-Dev-HQ/aquila-page): the pages module. A module builds against this platform as installed in `~/.m2`.
+- [`aquila-page`](https://github.com/Aquila-Dev-HQ/aquila-page): the pages module.
 - [`aquila-cli`](https://github.com/Aquila-Dev-HQ/aquila-cli): the `aquila` command-line tool, which creates and runs sites.
 - [`aquila-demo`](https://github.com/Aquila-Dev-HQ/aquila-demo): a complete site using the platform and every module.
 - [`aquila-cms-docs`](https://github.com/Aquila-Dev-HQ/aquila-cms-docs): the documentation site (only a starting point so far).
 
 Licence: Apache License 2.0 (see [`LICENSE`](LICENSE)).
 
-**Aquila is not published yet.** No release exists, so for now you build the packages from source, and this repository is
-the first to build (see [Building](#building)).
+**Release 0.1.0 is on Maven Central.** A site adds one dependency, `dev.aquila-cms:aquila-cms:0.1.0`
+(see [the guide](docs/using-aquila-cms.md), section 1), or you let the
+[`aquila` tool](https://github.com/Aquila-Dev-HQ/aquila-cli) make a site for you. To work on the platform itself, see
+[Building](#building).
 
 ## What is in this repository
 

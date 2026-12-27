@@ -1,0 +1,10 @@
+# The test app owns its schema; the framework never creates tables.
+spring:
+  datasource:
+    url: jdbc:h2:mem:core;DB_CLOSE_DELAY=-1
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  # Most test sites have no Flyway of their own. ModuleMigratorIT switches it on for the one that does.
+  flyway:
+    enabled: false

@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:cms;DB_CLOSE_DELAY=-1
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    # Off on purpose: every IT then proves that no response is built outside a transaction (a lazy relation read after
+    # the service returned would throw LazyInitializationException instead of working by accident).
+    open-in-view: false
+  servlet:
+    multipart:
+      # Boot's own default is 1MB per file; raise it so the module's aquila.cms.media.max-upload-size decides.
+      max-file-size: 10MB
+      max-request-size: 10MB
+aquila:
+  cms:
+    admin:
+      # bcrypt hash of "secret"
+      password-hash: "{bcrypt}$2a$10$N4OfTSUU.uJ07WHd1e.gHeRnIcj8vtdVVyXOt73eS8UEe8JER5uFa"
+    media:
+      storage-path: target/test-media

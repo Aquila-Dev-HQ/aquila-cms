@@ -1,0 +1,42 @@
+package dev.aquilacms.cms.items.values;
+
+import dev.aquilacms.cms.content.CmsFieldType;
+import dev.aquilacms.cms.types.CmsFieldDescriptor;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.Set;
+
+/** {@code date}: a {@link LocalDate}, sent and shown as {@code yyyy-MM-dd}. */
+public class DateConverter implements FieldConverter {
+
+    @Override
+    public Set<CmsFieldType> types() {
+        return Set.of(CmsFieldType.DATE);
+    }
+
+    @Override
+    public Object read(Object entityValue, CmsFieldDescriptor f, ReadContext ctx) {
+        return entityValue == null ? null : entityValue.toString();
+    }
+
+    @Override
+    public Object write(Object requestValue, CmsFieldDescriptor f, WriteContext ctx) {
+        if (requestValue == null || requestValue instanceof String s && s.isBlank()) {
+            return null;
+        }
+        if (requestValue instanceof String s) {
+            try {
+                return LocalDate.parse(s, DateTimeFormatter.ISO_LOCAL_DATE);
+            } catch (DateTimeParseException e) {
+                // fall through
+            }
+        }
+        throw new FieldValueException("must be a date (yyyy-MM-dd)");
+    }
+
+    @Override
+    public Object toRequest(Object entityValue, CmsFieldDescriptor f) {
+        return read(entityValue, f, null);
+    }
+}

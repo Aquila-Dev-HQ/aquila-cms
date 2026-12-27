@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>dev.aquila-cms</groupId>
+    <artifactId>aquila-cms-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>aquila-cms</artifactId>
+  <packaging>jar</packaging>
+  <name>Aquila CMS</name>
+  <description>The CMS: content types, items, media, the JSON API and the admin app, in one jar a site depends on.</description>
+
+  <properties>
+    <frontend.skip>false</frontend.skip>
+    <frontend.skipTests>${skipTests}</frontend.skipTests>
+    <!-- Spring Boot's BOM doesn't pin this one. Use the version that hibernate-core's own POM names. -->
+    <hibernate-models.version>1.1.2</hibernate-models.version>
+  </properties>
+
+  <dependencies>
+    <!-- The framework base: Model and the extension annotations -->
+    <dependency>
+      <groupId>dev.aquila-cms</groupId>
+      <artifactId>aquila-core</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <!-- Boot 4 split the old "web" starter: webmvc = Spring MVC (servlet) -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+
+    <!-- Hibernate's description of a mapped field (MemberDetails), which RecordListType reads. It is always there at
+         run time, but Hibernate doesn't put it on the compile classpath of its users. "provided" = only for compiling
+         and testing here, so a site gets the version its own Hibernate brings. -->
+    <dependency>
+      <groupId>org.hibernate.models</groupId>
+      <artifactId>hibernate-models</artifactId>
+      <version>${hibernate-models.version}</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-database-postgresql</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.jsoup</groupId>
+      <artifactId>jsoup</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.twelvemonkeys.imageio</groupId>
+      <artifactId>imageio-webp</artifactId>
+    </dependency>
+
+    <!-- The host picks its own JDBC driver; ours is only a convenience -->
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>runtime</scope>
+      <optional>true</optional>
+    </dependency>
+
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- TEST ONLY: makes the test host run its own Flyway (Boot's auto-config), to prove it coexists with ours. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-flyway</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>testcontainers-postgresql</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>testcontainers-junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <!-- The licence travels inside the jar. -->
+      <resource>
+        <directory>${project.basedir}/..</directory>
+        <includes>
+          <include>LICENSE</include>
+        </includes>
+        <targetPath>META-INF</targetPath>
+      </resource>
+    </resources>
+    <plugins>
+      <!-- The two front-end parts of the CMS are built by npm from this same build, so one Maven command makes
+           everything:
+             admin/   the Vue admin app. Vite writes it into target/classes/META-INF/resources/cms/admin, so it is
+                      packed into this jar and served at /cms/admin/ by AdminPageConfiguration.
+             client/  the @aquila/cms-client npm package for a site's own front end. tsc writes it into client/dist/;
+                      it is not part of the jar: a site links the package from a checkout (it is not on npm yet).
+           "mvn -DskipFrontend" leaves both alone, for a quick Java-only build after a full one (don't combine it with
+           "clean", which deletes the built admin app). -->
+      <!-- The "m2e ignore" lines tell an IDE's Maven support (VS Code's Java extension, Eclipse) not to run these npm
+           steps itself. Without them the IDE runs "npm ci" whenever it refreshes the project, and that deletes
+           node_modules under a build running in a terminal. -->
+      <plugin>
+        <groupId>com.github.eirslett</groupId>
+        <artifactId>frontend-maven-plugin</artifactId>
+        <version>${frontend-maven-plugin.version}</version>
+        <configuration>
+          <!-- Node and npm are downloaded into target/, so they are not shared and not committed. -->
+          <nodeVersion>${node.version}</nodeVersion>
+          <installDirectory>target</installDirectory>
+          <skip>${frontend.skip}</skip>
+        </configuration>
+        <executions>
+          <execution>
+            <id>install-node-and-npm</id>
+            <?m2e ignore?>
+            <goals><goal>install-node-and-npm</goal></goals>
+            <phase>generate-resources</phase>
+          </execution>
+          <execution>
+            <id>admin-npm-ci</id>
+            <?m2e ignore?>
+            <goals><goal>npm</goal></goals>
+            <phase>generate-resources</phase>
+            <configuration><workingDirectory>admin</workingDirectory><arguments>ci</arguments></configuration>
+          </execution>
+          <execution>
+            <id>admin-npm-build</id>
+            <?m2e ignore?>
+            <goals><goal>npm</goal></goals>
+            <phase>generate-resources</phase>
+            <configuration><workingDirectory>admin</workingDirectory><arguments>run build</arguments></configuration>
+          </execution>
+          <!-- Lists the npm libraries in the built admin app, with their licences, in the jar; fails on a licence we have
+               not agreed to. -->
+          <execution>
+            <id>admin-third-party-notices</id>
+            <?m2e ignore?>
+            <goals><goal>npm</goal></goals>
+            <phase>generate-resources</phase>
+            <configuration><workingDirectory>admin</workingDirectory><arguments>run notices</arguments></configuration>
+          </execution>
+          <execution>
+            <id>client-npm-ci</id>
+            <?m2e ignore?>
+            <goals><goal>npm</goal></goals>
+            <phase>generate-resources</phase>
+            <configuration><workingDirectory>client</workingDirectory><arguments>ci</arguments></configuration>
+          </execution>
+          <execution>
+            <id>client-npm-build</id>
+            <?m2e ignore?>
+            <goals><goal>npm</goal></goals>
+            <phase>generate-resources</phase>
+            <configuration><workingDirectory>client</workingDirectory><arguments>run build</arguments></configuration>
+          </execution>
+          <execution>
+            <id>admin-npm-test</id>
+            <?m2e ignore?>
+            <goals><goal>npm</goal></goals>
+            <phase>test</phase>
+            <configuration>
+              <workingDirectory>admin</workingDirectory>
+              <arguments>run test</arguments>
+              <!-- mvn -DskipTests skips the front end tests too -->
+              <skip>${frontend.skipTests}</skip>
+            </configuration>
+          </execution>
+          <execution>
+            <id>client-npm-test</id>
+            <?m2e ignore?>
+            <goals><goal>npm</goal></goals>
+            <phase>test</phase>
+            <configuration>
+              <workingDirectory>client</workingDirectory>
+              <arguments>run test</arguments>
+              <skip>${frontend.skipTests}</skip>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- Writes META-INF/spring-configuration-metadata.json into the jar, from which IDEs complete aquila.cms.* in
+           application.yml. The compiler has to be told by name to run such a processor: since Java 23 it no longer
+           looks for them among the dependencies. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <annotationProcessorPaths>
+            <path>
+              <groupId>org.springframework.boot</groupId>
+              <artifactId>spring-boot-configuration-processor</artifactId>
+              <version>${spring-boot.version}</version>
+            </path>
+          </annotationProcessorPaths>
+        </configuration>
+      </plugin>
+      <!-- Failsafe runs *IT classes (integration tests that start Spring) during "mvn verify"; surefire runs unit tests. -->
+      <plugin>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <executions>
+          <execution>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <!-- mvn -DskipFrontend: see the note on the frontend-maven-plugin above. -->
+    <profile>
+      <id>skip-frontend</id>
+      <activation><property><name>skipFrontend</name></property></activation>
+      <properties>
+        <frontend.skip>true</frontend.skip>
+        <frontend.skipTests>true</frontend.skipTests>
+      </properties>
+    </profile>
+  </profiles>
+</project>

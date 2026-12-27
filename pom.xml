@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Maven normally adds "/aquila-core" and so on to the addresses a module inherits; they are one repository, so the two
+     sets of "inherit.append.path" switch that off. -->
+<project child.project.url.inherit.append.path="false" xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>dev.aquila-cms</groupId>
+  <artifactId>aquila-cms-parent</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>Aquila CMS (parent)</name>
+  <description>The parent of the Aquila CMS modules: the versions they share and how they are released.</description>
+  <url>https://github.com/Aquila-Dev-HQ/aquila-cms</url>
+  <licenses>
+    <license>
+      <name>Apache-2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+  <developers>
+    <developer>
+      <name>Aquila CMS authors</name>
+      <email>dev-aquila@proton.me</email>
+    </developer>
+  </developers>
+  <scm child.scm.connection.inherit.append.path="false"
+       child.scm.developerConnection.inherit.append.path="false" child.scm.url.inherit.append.path="false">
+    <connection>scm:git:https://github.com/Aquila-Dev-HQ/aquila-cms.git</connection>
+    <developerConnection>scm:git:https://github.com/Aquila-Dev-HQ/aquila-cms.git</developerConnection>
+    <url>https://github.com/Aquila-Dev-HQ/aquila-cms</url>
+  </scm>
+
+  <modules>
+    <!-- the base that is not about content: every Aquila module depends on it -->
+    <module>aquila-core</module>
+    <!-- the CMS: its Java code, its admin app (admin/) and the npm package for a site's front end (client/) -->
+    <module>aquila-cms</module>
+    <!-- a CMS-only site, built last: its front end depends on the dist/ of aquila-cms/client -->
+    <module>example-site</module>
+  </modules>
+
+  <properties>
+    <maven.compiler.release>25</maven.compiler.release>
+    <!-- Keep parameter names in bytecode so @PathVariable/@RequestParam work without explicit names (spring-boot-starter-parent does this; we do not use it). -->
+    <maven.compiler.parameters>true</maven.compiler.parameters>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <spring-boot.version>4.2.0</spring-boot.version>
+    <jsoup.version>1.24.1</jsoup.version>
+    <twelvemonkeys.version>3.15.3</twelvemonkeys.version>
+    <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
+    <!-- Node is downloaded by the plugin into the target/ of each package that has a front end; nothing needs installing
+         on the build machine. -->
+    <node.version>v24.24.0</node.version>
+
+    <!-- Used by the "release" profile only. -->
+    <maven-source-plugin.version>3.5.0</maven-source-plugin.version>
+    <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- A "BOM" (bill of materials) is a POM that only pins dependency versions.
+           Importing it means we can omit versions on every Spring dependency. -->
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-dependencies</artifactId>
+        <version>${spring-boot.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.jsoup</groupId>
+        <artifactId>jsoup</artifactId>
+        <version>${jsoup.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.twelvemonkeys.imageio</groupId>
+        <artifactId>imageio-webp</artifactId>
+        <version>${twelvemonkeys.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <build>
+    <!-- The versions of the Maven plugins that every build uses. Without this list each Maven would bring its own choice,
+         and a released jar could not be built again as it was. Modules and sites with this parent get them too. -->
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-clean-plugin</artifactId>
+          <version>3.5.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>3.5.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.16.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>3.6.1</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-failsafe-plugin</artifactId>
+          <version>3.7.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>3.5.1</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-install-plugin</artifactId>
+          <version>3.2.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-deploy-plugin</artifactId>
+          <version>3.2.0</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+
+  <profiles>
+    <!-- mvn -Prelease verify: makes two more jars for each module, one of its sources and one of its Javadoc, which Maven
+         Central asks for. Maven signs and uploads nothing: the workflow .github/workflows/release.yml does that
+         afterwards, with the scripts in .github/scripts. -->
+    <profile>
+      <id>release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-source-plugin</artifactId>
+            <version>${maven-source-plugin.version}</version>
+            <executions>
+              <execution>
+                <id>attach-sources</id>
+                <goals><goal>jar-no-fork</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-javadoc-plugin</artifactId>
+            <version>${maven-javadoc-plugin.version}</version>
+            <configuration>
+              <!-- Every check on Javadoc comments except "this has no comment". -->
+              <doclint>all,-missing</doclint>
+            </configuration>
+            <executions>
+              <execution>
+                <id>attach-javadocs</id>
+                <goals><goal>jar</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>

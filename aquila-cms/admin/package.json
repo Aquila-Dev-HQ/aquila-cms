@@ -1,0 +1,41 @@
+{
+  "name": "aquila-cms-admin",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vue-tsc --noEmit",
+    "notices": "node scripts/third-party-notices.mjs ../target/bundled-packages.json ../target/classes/META-INF/THIRD-PARTY-NOTICES.txt",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@iconify-json/lucide": "1.2.166",
+    "@iconify/vue": "5.0.6",
+    "@internationalized/date": "3.12.4",
+    "@nuxt/ui": "4.13.2",
+    "@tailwindcss/typography": "0.5.20",
+    "@tiptap/core": "3.35.2",
+    "@tiptap/extension-code-block": "3.35.2",
+    "@tiptap/extension-horizontal-rule": "3.35.2",
+    "@tiptap/extension-link": "3.35.2",
+    "@tiptap/extension-ordered-list": "3.35.2",
+    "@tiptap/pm": "3.35.2",
+    "@tiptap/starter-kit": "3.35.2",
+    "@tiptap/vue-3": "3.35.2",
+    "pinia": "4.1.0",
+    "tailwindcss": "4.3.5",
+    "vue": "3.5.47",
+    "vue-router": "5.7.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@vitejs/plugin-vue": "6.1.1",
+    "@vue/test-utils": "2.6.0",
+    "jsdom": "31.3.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.4",
+    "vitest": "5.1.2",
+    "vue-tsc": "3.4.1"
+  }
+}

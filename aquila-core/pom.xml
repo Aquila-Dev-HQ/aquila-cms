@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>dev.aquila-cms</groupId>
+    <artifactId>aquila-cms-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>aquila-core</artifactId>
+  <packaging>jar</packaging>
+  <name>Aquila core</name>
+  <description>The base every Aquila module builds on: the Model class, replaceable and extendable entities, and module migrations.</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <!-- Runs the migrations a module ships (ModuleMigrator). Only the library: without Boot's Flyway starter, a site
+         that has no Flyway of its own does not get one from us. -->
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-database-postgresql</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- TEST ONLY: gives a test site its own Flyway (Boot's auto-config), to prove a module's migrations run after it. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-flyway</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <!-- The licence travels inside the jar. -->
+      <resource>
+        <directory>${project.basedir}/..</directory>
+        <includes>
+          <include>LICENSE</include>
+        </includes>
+        <targetPath>META-INF</targetPath>
+      </resource>
+    </resources>
+    <plugins>
+      <!-- Failsafe runs *IT classes (integration tests that start Spring) during "mvn verify"; surefire runs unit tests. -->
+      <plugin>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <executions>
+          <!-- An execution is one run of the plugin with its own settings. There are two because Java's "assert"
+               statements are on or off for a whole JVM, and each execution starts its own. -->
+          <execution>
+            <id>default</id>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+            <configuration>
+              <excludes>
+                <exclude>**/HostBuiltFactoryIT.java</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+          <!-- Maven runs tests with "assert" switched on (java -ea); a real site runs without it. Hibernate has an
+               assert that stops it on a base-typed association before its proper error is reached, so a normal test
+               run can't tell whether a real site would stop too. HostBuiltFactoryIT claims it would, so it runs as a
+               real site does. (With -Dit.test=..., Maven ignores the includes and excludes, so both executions run
+               the test and it fails in the first.) -->
+          <execution>
+            <id>no-assertions</id>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+            <configuration>
+              <enableAssertions>false</enableAssertions>
+              <includes>
+                <include>**/HostBuiltFactoryIT.java</include>
+              </includes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

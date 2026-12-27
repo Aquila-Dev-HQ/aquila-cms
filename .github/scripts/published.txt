@@ -1,0 +1,4 @@
+# The modules that go to Maven Central: name, folder, packaging. The site in this repository, example-site, never does.
+aquila-cms-parent . pom
+aquila-core aquila-core jar
+aquila-cms aquila-cms jar

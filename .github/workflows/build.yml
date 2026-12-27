@@ -1,0 +1,41 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Anybody can open a pull request, and it runs this workflow with their code: the workflow may read the repository and
+# nothing else.
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    # The first run downloads everything: the Maven libraries, Node and the npm packages of the admin app.
+    timeout-minutes: 60
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      # Runs all tests. Those for PostgreSQL start a database with Docker, which the runner has.
+      - name: Build and test
+        run: mvn -B verify
+
+      - name: Check that the PostgreSQL tests were not skipped
+        run: .github/scripts/check-tests-ran.sh aquila-cms/target/failsafe-reports/TEST-dev.aquilacms.cms.repository.PostgresPersistenceIT.xml

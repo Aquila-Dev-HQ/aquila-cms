@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Hand-written: points every association typed AbstractDoc at DefaultDoc and changes nothing else.
+  metadata-complete="false" layers this file over the annotations (it changes only what it mentions), so
+  @JoinColumn, @JoinTable, @OrderColumn, @OrderBy and @MapsId need no mention here.
+  Hibernate 7.4 also keeps the association annotation's own values when an element leaves them out. They are
+  repeated anyway (fetch, optional, orphan-removal, mapped-by, cascade), so the result doesn't depend on that.
+-->
+<entity-mappings xmlns="https://jakarta.ee/xml/ns/persistence/orm" version="3.2">
+  <mapped-superclass class="com.example.coreapp.docs.base.AbstractDoc" metadata-complete="false">
+    <attributes>
+      <many-to-one name="parent" target-entity="com.example.coreapp.docs.base.DefaultDoc" fetch="LAZY" optional="true" access="FIELD"/>
+    </attributes>
+  </mapped-superclass>
+  <mapped-superclass class="com.example.coreapp.docs.module.DocExtensionBase" metadata-complete="false">
+    <attributes>
+      <one-to-one name="target" target-entity="com.example.coreapp.docs.base.DefaultDoc" fetch="LAZY" optional="true" orphan-removal="false" access="FIELD"/>
+    </attributes>
+  </mapped-superclass>
+  <mapped-superclass class="com.example.coreapp.docs.module.Labelled" metadata-complete="false">
+    <attributes>
+      <many-to-one name="label" target-entity="com.example.coreapp.docs.base.DefaultDoc" fetch="LAZY" optional="true" access="FIELD"/>
+    </attributes>
+  </mapped-superclass>
+  <entity class="com.example.coreapp.docs.module.DocSeo" metadata-complete="false">
+    <attributes>
+      <one-to-one name="target" target-entity="com.example.coreapp.docs.base.DefaultDoc" fetch="LAZY" optional="true" orphan-removal="false" access="FIELD"/>
+    </attributes>
+  </entity>
+  <entity class="com.example.coreapp.docs.module.Shelf" metadata-complete="false">
+    <attributes>
+      <many-to-one name="featured" target-entity="com.example.coreapp.docs.base.DefaultDoc" fetch="EAGER" optional="true" access="FIELD">
+        <cascade><cascade-persist/></cascade>
+      </many-to-one>
+      <one-to-many name="contents" target-entity="com.example.coreapp.docs.base.DefaultDoc" fetch="LAZY" orphan-removal="false" mapped-by="shelf" access="FIELD"/>
+      <one-to-many name="pinned" target-entity="com.example.coreapp.docs.base.DefaultDoc" fetch="LAZY" orphan-removal="false" access="FIELD"/>
+      <one-to-one name="cover" target-entity="com.example.coreapp.docs.base.DefaultDoc" fetch="LAZY" optional="true" orphan-removal="false" access="FIELD"/>
+      <many-to-many name="docs" target-entity="com.example.coreapp.docs.base.DefaultDoc" fetch="LAZY" access="FIELD"/>
+      <many-to-many name="tagged" target-entity="com.example.coreapp.docs.base.DefaultDoc" fetch="LAZY" access="FIELD"/>
+    </attributes>
+  </entity>
+</entity-mappings>

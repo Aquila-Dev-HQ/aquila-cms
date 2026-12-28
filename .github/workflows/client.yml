@@ -1,0 +1,81 @@
+name: Client package
+
+# Builds the npm package of the client library, aquila-cms/client, and hands it over as one file with its checksum.
+# It publishes nothing and holds no secret: a person takes the file and publishes it.
+#
+# Start it by hand, on the branch main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never two runs for the same branch at once, and never stop one half way.
+concurrency:
+  group: client-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build, test and pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the branch, package.json and that the source is the released one
+        run: .github/scripts/check-client-package.sh source
+
+      # No cache: what is published is built from fresh downloads.
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Install the packages
+        working-directory: aquila-cms/client
+        run: npm ci
+
+      - name: Test
+        working-directory: aquila-cms/client
+        run: npm test
+
+      - name: Build
+        working-directory: aquila-cms/client
+        run: npm run build
+
+      - name: Pack
+        working-directory: aquila-cms/client
+        run: |
+          mkdir "$RUNNER_TEMP/client-package"
+          npm pack --pack-destination "$RUNNER_TEMP/client-package"
+
+      - name: Check the packed file and show its checksum
+        run: |
+          result=$(.github/scripts/check-client-package.sh tarball "$RUNNER_TEMP"/client-package/*.tgz)
+          echo "$result"
+          {
+            echo "## The client package, built from commit $GITHUB_SHA"
+            echo
+            echo '```'
+            echo "$result"
+            echo '```'
+            echo
+            echo "Nothing was published."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Hand the file over
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: client-package
+          path: ${{ runner.temp }}/client-package
+          if-no-files-found: error
+          retention-days: 5

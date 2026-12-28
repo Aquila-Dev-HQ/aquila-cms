@@ -1,11 +1,11 @@
-# @aquila/cms-client
+# @aquila-cms/client
 
 Fetch functions and Vue 3 composables for the Aquila CMS public API.
 
 ## Install
 
 ```
-npm install @aquila/cms-client
+npm install @aquila-cms/client
 ```
 
 The package needs Vue 3.5 or newer, which your site provides. It is written in TypeScript and brings its own types.
@@ -17,7 +17,7 @@ The client talks to `/cms/api` on the same origin. Nothing to configure when you
 For a CMS on another origin, call this once (for example in `main.ts`):
 
 ```ts
-import { configureCms } from '@aquila/cms-client'
+import { configureCms } from '@aquila-cms/client'
 
 configureCms({ baseUrl: 'https://example.com/cms/api' })
 ```
@@ -78,7 +78,7 @@ Rich text is HTML the server has already sanitised, so it can be rendered with `
 A `link` field holds the item it points at as a `CmsLink` (`id`, `title`, `slug`), and a `links` field holds an array of them. `slug` is `null` when the target type is not publishable. A link to an item that is not published, or is in the trash, comes out as `null`, and a `links` array leaves such items out, so handle `null`:
 
 ```ts
-import type { CmsLink } from '@aquila/cms-client'
+import type { CmsLink } from '@aquila-cms/client'
 
 interface Post {
   title: string | null
@@ -94,7 +94,7 @@ interface Post {
 A `repeater` field holds an array of records, in the order the editor put them. Each record has `_type` (the name of its class), `_id` (stays the same across saves, so it works as a `:key`) and its own fields, with media, links and rich text in the same shapes as above. `CmsRecord` adds the two underscore keys to your own field types:
 
 ```ts
-import type { CmsMedia, CmsRecord } from '@aquila/cms-client'
+import type { CmsMedia, CmsRecord } from '@aquila-cms/client'
 
 type Text = CmsRecord<{ _type: 'text'; heading: string | null }>
 type Gallery = CmsRecord<{ _type: 'gallery'; images: CmsMedia[] | null }>
@@ -134,7 +134,7 @@ Any non-2xx response throws a `CmsError` with `status`, `detail` and, for 400s, 
 For code outside components (route guards, stores):
 
 ```ts
-import { listEntries, getEntry, getType } from '@aquila/cms-client'
+import { listEntries, getEntry, getType } from '@aquila-cms/client'
 
 const { items, total } = await listEntries<Post>('blog-post', { limit: 5 })
 const post = await getEntry<Post>('blog-post', 'hello-world', { signal })
@@ -153,7 +153,7 @@ Filters become query parameters, matched by equality. Any `text`, `longText`, `n
 
 ## Working on this library
 
-To try a change in a site before it is released, link the package from a checkout of `aquila-cms`: `"@aquila/cms-client": "file:../aquila-cms/aquila-cms/client"`, after `mvn install` in the checkout. A linked install needs the two settings below.
+To try a change in a site before it is released, link the package from a checkout of `aquila-cms`: `"@aquila-cms/client": "file:../aquila-cms/aquila-cms/client"`, after `mvn install` in the checkout. A linked install needs the two settings below.
 
 In `vite.config.ts`:
 

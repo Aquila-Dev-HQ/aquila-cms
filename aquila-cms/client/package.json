@@ -1,5 +1,5 @@
 {
-  "name": "@aquila/cms-client",
+  "name": "@aquila-cms/client",
   "version": "0.1.0",
   "description": "Fetch functions and Vue 3 composables for the public API of Aquila CMS",
   "license": "Apache-2.0",

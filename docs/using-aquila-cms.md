@@ -27,17 +27,17 @@ The dependency also brings `aquila-core`, the small framework module that holds 
 
 ## 2. Showing content in your Vue app
 
-If the site has a Vue front end, the `@aquila/cms-client` package fetches the public API for you (typed functions plus
+If the site has a Vue front end, the `@aquila-cms/client` package fetches the public API for you (typed functions plus
 the `useEntries` and `useEntry` composables). It is not on npm yet, so keep a checkout of this repository beside
 your site, run `mvn install` in it, and link the package in your site's `package.json`:
 
 ```json
-"@aquila/cms-client": "file:../aquila-cms/aquila-cms/client"
+"@aquila-cms/client": "file:../aquila-cms/aquila-cms/client"
 ```
 
 ```ts
 import { useRoute } from 'vue-router'
-import { useEntries, useEntry } from '@aquila/cms-client'
+import { useEntries, useEntry } from '@aquila-cms/client'
 
 interface Post { title: string | null; summary: string | null }
 const { data: posts, total, loading, error } = useEntries<Post>('blog-post', { limit: 10, sort: '-publishedAt' })

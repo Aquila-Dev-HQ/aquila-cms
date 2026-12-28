@@ -54,7 +54,7 @@ source)
     expect() {
         [ "$(value "$1")" = "$2" ] || refuse "$1 in $client/package.json is \"$(value "$1")\", and must be \"$2\""
     }
-    expect name @aquila/cms-client
+    expect name @aquila-cms/client
     expect license Apache-2.0
     expect publishConfig.access public
     expect repository.url "git+https://github.com/${GITHUB_REPOSITORY:-}.git"

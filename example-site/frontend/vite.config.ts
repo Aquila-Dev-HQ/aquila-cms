@@ -4,7 +4,7 @@ import vue from '@vitejs/plugin-vue'
 export default defineConfig({
   plugins: [vue()],
   resolve: {
-    // @aquila/cms-client is a symlinked `file:` package with its own node_modules/vue.
+    // @aquila-cms/client is a symlinked `file:` package with its own node_modules/vue.
     // Two copies of Vue silently break reactivity, so always resolve to this app's copy.
     dedupe: ['vue'],
   },

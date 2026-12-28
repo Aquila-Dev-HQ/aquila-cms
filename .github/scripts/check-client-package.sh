@@ -6,8 +6,9 @@
 #   .github/scripts/check-client-package.sh tarball <file>   on the file that "npm pack" wrote
 #
 # "source" needs GitHub's GITHUB_REF_NAME and GITHUB_REPOSITORY. The run must be on the branch main, package.json must
-# say what the registry needs, and the source of the library must be exactly what the tag of its version holds: the
-# package is that released version, whatever else has changed since.
+# say what the registry needs, and the source of the library must be exactly what the newest release tag holds: the
+# package is the library of that release, whatever else has changed since. Its own version may be a later one of the
+# same release, such as 0.1.1 after v0.1.0, for a package that had to be made again from an unchanged library.
 # "tarball" lets through only the files a site needs, and prints the checksum in the form the registry shows, so that the
 # file somebody publishes can be compared with the file that was built here.
 #
@@ -44,9 +45,8 @@ PYTHON
 }
 
 version=$(value version)
-case $version in
-    '' | *[!0-9.]*) refuse "the version in $client/package.json is \"$version\"; a package has a plain version, such as 0.1.0" ;;
-esac
+printf '%s\n' "$version" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+' ||
+    refuse "the version in $client/package.json is \"$version\"; a package has a plain version, such as 0.1.0"
 
 case $mode in
 source)
@@ -63,12 +63,17 @@ source)
     if grep -q '"author"' "$client/package.json"; then
         refuse "$client/package.json names an author; take the field out"
     fi
-    git rev-parse -q --verify "refs/tags/v$version" > /dev/null ||
-        refuse "there is no tag v$version. The package is the library as that release has it."
-    git diff --quiet "v$version" HEAD -- "$client/src" ||
-        refuse "$client/src differs from the tag v$version. A changed library needs a version of its own."
+    tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD 2> /dev/null) ||
+        refuse "no release tag, such as v0.1.0, lies behind this commit. The package is the library as a release has it."
+    release=${tag#v}
+    printf '%s\n' "$release" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+' || refuse "the newest tag behind this commit is $tag, which is not a release"
+    if [ "${version%.*}" != "${release%.*}" ] || [ "${version##*.}" -lt "${release##*.}" ]; then
+        refuse "the version is $version, but the newest release is $tag. A package of that release is $release or a later ${release%.*} version."
+    fi
+    git diff --quiet "$tag" HEAD -- "$client/src" ||
+        refuse "$client/src differs from the tag $tag. A changed library waits for the next release."
     cmp -s LICENSE "$client/LICENSE" || refuse "$client/LICENSE differs from LICENSE; copy it again"
-    echo "The source of $(value name) $version is what the tag v$version holds."
+    echo "The source of $(value name) $version is what the tag $tag holds."
     ;;
 tarball)
     name=$(basename "$file")

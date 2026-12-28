@@ -24,6 +24,8 @@ configureCms({ baseUrl: 'https://example.com/cms/api' })
 
 and set `aquila.cms.cors.allowed-origins` on the server. A trailing slash on `baseUrl` is ignored. `createCmsClient({ baseUrl })` returns an independent `{ listEntries, getEntry, getType }` for a second backend (the composables always use the default).
 
+Outside a browser, in Node or in a test, there is no origin to start from: call `configureCms` with a full address there too.
+
 ## useEntries and useEntry
 
 ```ts
@@ -62,6 +64,8 @@ A media field holds a `CmsMedia` (`url`, `altText`, `width`, `height`, `mimeType
 <img v-if="post.data.cover" :src="post.data.cover.url" :alt="post.data.cover.altText ?? ''"
      :width="post.data.cover.width ?? undefined" :height="post.data.cover.height ?? undefined" />
 ```
+
+`url` starts at the root of the CMS, such as `/cms/media/1/cover.png`. When the CMS is on another origin, put that origin in front of it.
 
 Rich text is HTML the server has already sanitised, so it can be rendered with `v-html`:
 

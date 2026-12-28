@@ -99,9 +99,6 @@ tarball)
     if printf '%s\n' "$readme" | sed '/^## Working on this library$/,$d' | grep -Fq 'file:../'; then
         refuse "the README tells a reader to link the package from a checkout"
     fi
-    if printf '%s\n' "$readme" | grep -Fq 'docs.aquila-cms.dev'; then
-        refuse "the README names the documentation site, which this version must not"
-    fi
     python3 -I - "$file" <<'PYTHON'
 import base64
 import hashlib

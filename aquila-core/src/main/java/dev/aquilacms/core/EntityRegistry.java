@@ -207,7 +207,7 @@ public class EntityRegistry {
                             + (actual == null ? " it is not mapped" : " it points at " + actual.getName())
                             + ". Either the application sets up JPA itself, or Hibernate " + Version.getVersionString()
                             + " treats Aquila's generated orm.xml differently. Type the field with a concrete entity "
-                            + "or set targetEntity, and see 'Limits' in docs/using-aquila-cms.md");
+                            + "or set targetEntity, and see https://docs.aquila-cms.dev/further/limits");
                 }
             }
         }

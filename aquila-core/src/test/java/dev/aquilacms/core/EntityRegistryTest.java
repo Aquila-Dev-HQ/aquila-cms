@@ -240,7 +240,7 @@ class EntityRegistryTest {
                 .hasMessageContainingAll("Hibernate did not retarget " + ThingExtraBase.class.getName() + ".target to "
                                 + SiteThing.class.getName(),
                         InheritedLinkExtra.class.getName(), AbstractThing.class.getName(),
-                        Version.getVersionString(), "docs/using-aquila-cms.md");
+                        Version.getVersionString(), "https://docs.aquila-cms.dev/further/limits");
 
         // Hibernate not knowing the attribute at all is no better.
         assertThatThrownBy(() -> EntityRegistry.of(classes, REPLACED, retargets, null, (e, a) -> null))

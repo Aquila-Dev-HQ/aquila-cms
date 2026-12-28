@@ -1,6 +1,15 @@
 {
   "name": "@aquila/cms-client",
   "version": "0.1.0",
+  "description": "Fetch functions and Vue 3 composables for the public API of Aquila CMS",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aquila-Dev-HQ/aquila-cms.git",
+    "directory": "aquila-cms/client"
+  },
+  "keywords": ["aquila-cms", "cms", "vue"],
+  "publishConfig": { "access": "public" },
   "type": "module",
   "exports": {
     ".": {

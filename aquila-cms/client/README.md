@@ -4,30 +4,11 @@ Fetch functions and Vue 3 composables for the Aquila CMS public API.
 
 ## Install
 
-Keep a checkout of `aquila-cms` beside your site and run `mvn install` in it. Then add the package as a linked dependency in your site's `package.json`:
-
-```json
-"@aquila/cms-client": "file:../aquila-cms/aquila-cms/client"
+```
+npm install @aquila/cms-client
 ```
 
-Rebuilding the checkout (`mvn install`) updates the package your site uses.
-
-A linked install needs one copy of Vue. In `vite.config.ts`:
-
-```ts
-export default defineConfig({
-  resolve: { dedupe: ['vue'] },
-})
-```
-
-Without it the package and your site can load two Vue copies and reactivity silently breaks.
-
-For type checking (`vue-tsc`) also add a `paths` entry to the `compilerOptions` in `tsconfig.json`, so TypeScript
-resolves one copy of Vue's types:
-
-```json
-"paths": { "vue": ["./node_modules/vue"] }
-```
+The package needs Vue 3.5 or newer, which your site provides. It is written in TypeScript and brings its own types.
 
 ## No setup needed
 
@@ -165,3 +146,24 @@ useEntries('blog-post', { filters: { category: 'NEWS' } })
 ```
 
 Filters become query parameters, matched by equality. Any `text`, `longText`, `number`, `boolean`, `date`, `dateTime`, `select`, `tags` or `link` field can be filtered; `richText`, `media`, `mediaList`, `links` and `repeater` fields cannot. A `select` takes the enum constant's name (`NEWS`), a `tags` filter matches items that have that tag, and a `link` filter takes the target item's id (`{ author: 3 }`). An unknown or unsupported key, or a value that does not fit the field, is a 400. A field whose key is `limit`, `offset` or `sort` cannot be filtered on, because the server reads those names as paging.
+
+## Working on this library
+
+To try a change in a site before it is released, link the package from a checkout of `aquila-cms`: `"@aquila/cms-client": "file:../aquila-cms/aquila-cms/client"`, after `mvn install` in the checkout. A linked install needs the two settings below.
+
+In `vite.config.ts`:
+
+```ts
+export default defineConfig({
+  resolve: { dedupe: ['vue'] },
+})
+```
+
+Without it the package and your site can load two Vue copies and reactivity silently breaks.
+
+For type checking (`vue-tsc`) also add a `paths` entry to the `compilerOptions` in `tsconfig.json`, so TypeScript
+resolves one copy of Vue's types:
+
+```json
+"paths": { "vue": ["./node_modules/vue"] }
+```

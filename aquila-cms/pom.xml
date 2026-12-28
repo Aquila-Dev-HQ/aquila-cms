@@ -139,7 +139,7 @@
              admin/   the Vue admin app. Vite writes it into target/classes/META-INF/resources/cms/admin, so it is
                       packed into this jar and served at /cms/admin/ by AdminPageConfiguration.
              client/  the @aquila-cms/client npm package for a site's own front end. tsc writes it into client/dist/;
-                      it is not part of the jar: a site links the package from a checkout (it is not on npm yet).
+                      it is not part of the jar: a site installs the package from npm.
            "mvn -DskipFrontend" leaves both alone, for a quick Java-only build after a full one (don't combine it with
            "clean", which deletes the built admin app). -->
       <!-- The "m2e ignore" lines tell an IDE's Maven support (VS Code's Java extension, Eclipse) not to run these npm

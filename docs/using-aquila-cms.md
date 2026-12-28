@@ -28,11 +28,10 @@ The dependency also brings `aquila-core`, the small framework module that holds 
 ## 2. Showing content in your Vue app
 
 If the site has a Vue front end, the `@aquila-cms/client` package fetches the public API for you (typed functions plus
-the `useEntries` and `useEntry` composables). It is not on npm yet, so keep a checkout of this repository beside
-your site, run `mvn install` in it, and link the package in your site's `package.json`:
+the `useEntries` and `useEntry` composables). Install it in your front end:
 
-```json
-"@aquila-cms/client": "file:../aquila-cms/aquila-cms/client"
+```
+npm install @aquila-cms/client
 ```
 
 ```ts
@@ -45,9 +44,7 @@ const route = useRoute()
 const { data: post } = useEntry<Post>('blog-post', () => route.params.slug as string)
 ```
 
-It works with no setup (same origin, `/cms/api`). A linked install needs one copy of Vue: add
-both `resolve: { dedupe: ['vue'] }` in `vite.config.ts` and a `paths` entry `"vue": ["./node_modules/vue"]` in the
-tsconfig `compilerOptions`. Every field may be `null`, so handle that in templates. See
+It works with no setup (same origin, `/cms/api`). Every field may be `null`, so handle that in templates. See
 `aquila-cms/client/README.md` for configuration (`configureCms`), media and rich text, errors and filters.
 
 ## 3. Defining your types

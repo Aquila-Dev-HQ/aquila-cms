@@ -35,11 +35,11 @@ machine only: never use it on a site that others can reach.
 |---|---|---|
 | `aquila-cms/src/` | The Java code | In the jar |
 | `aquila-cms/admin/` | The admin app at `/cms/admin/` (Vue) | Built by Vite into the same jar |
-| `aquila-cms/client/` | `@aquila-cms/client`, a TypeScript library a site's own Vue front end uses to read the public API | An npm package, so it is not in the jar. It is not on npm yet: a site links it from a checkout of this repository ([guide](docs/using-aquila-cms.md), section 2) |
+| `aquila-cms/client/` | `@aquila-cms/client`, a TypeScript library a site's own Vue front end uses to read the public API | An npm package, so it is not in the jar. A site installs it with `npm install @aquila-cms/client` ([guide](docs/using-aquila-cms.md), section 2) |
 
 ```
 your site ──Maven──> aquila-cms (Java + admin app) ──> aquila-core
-your site's front end ──linked from a checkout──> @aquila-cms/client
+your site's front end ──npm──> @aquila-cms/client
 a module (aquila-page, ...) ──Maven──> aquila-cms
 ```
 

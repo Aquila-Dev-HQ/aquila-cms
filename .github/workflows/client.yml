@@ -34,11 +34,13 @@ jobs:
       - name: Check the branch, package.json and that the source is the released one
         run: .github/scripts/check-client-package.sh source
 
-      # No cache: what is published is built from fresh downloads.
+      # No cache: what is published is built from fresh downloads. The action keeps one by default if a package.json
+      # names its package manager.
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
+          package-manager-cache: false
 
       - name: Install the packages
         working-directory: aquila-cms/client

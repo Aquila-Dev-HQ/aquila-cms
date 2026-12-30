@@ -24,6 +24,7 @@ public record ModuleMigrations(String name) {
     /** The CMS's own migrations run outside this mechanism, with the history table this name would give. */
     private static final String CMS = "cms";
 
+    /** Refuses a name that is missing, malformed or reserved, so a wrong declaration stops the startup. */
     public ModuleMigrations {
         if (name == null || !VALID_NAME.matcher(name).matches()) {
             throw new AquilaStartupException("ModuleMigrations has the name \"" + name

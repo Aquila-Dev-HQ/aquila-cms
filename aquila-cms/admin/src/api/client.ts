@@ -5,6 +5,7 @@ const BASE = '/cms/api/admin'
 const CSRF_COOKIE = 'CMS-XSRF-TOKEN'
 const CSRF_HEADER = 'X-CMS-XSRF-TOKEN'
 
+/** A non-2xx answer from the admin API. `detail` is the server's message, or the status text when it sent none. */
 export class ApiError extends Error {
   status: number
   detail: string
@@ -34,6 +35,7 @@ export function setUnauthorizedHandler(fn: () => Promise<void>): void {
   onUnauthorized = fn
 }
 
+// The token the server put in its CSRF cookie, or null when the cookie is not there yet.
 function csrfToken(): string | null {
   for (const part of document.cookie.split('; ')) {
     const eq = part.indexOf('=')
@@ -42,6 +44,7 @@ function csrfToken(): string | null {
   return null
 }
 
+// Reads the problem the server answered with (JSON with a `detail` and perhaps per-field `errors`) into an ApiError.
 async function toApiError(res: Response): Promise<ApiError> {
   let detail = res.statusText || `HTTP ${res.status}`
   let errors: Record<string, string> = {}
@@ -55,6 +58,11 @@ async function toApiError(res: Response): Promise<ApiError> {
   return new ApiError(res.status, detail, errors)
 }
 
+/**
+ * Sends one request to a path below /cms/api/admin and answers the parsed JSON, or undefined for a 204. A plain value
+ * is sent as JSON and a FormData as it is. Throws an ApiError when the request fails; before that, a 401 is retried
+ * once after the user has logged in again, and a 403 on a write once with a fresh CSRF token.
+ */
 export async function api<T>(method: Method, path: string, body?: unknown, options: ApiOptions = {}): Promise<T> {
   // The body is serialised once, so a retry after re-login sends exactly the same bytes.
   const isForm = body instanceof FormData

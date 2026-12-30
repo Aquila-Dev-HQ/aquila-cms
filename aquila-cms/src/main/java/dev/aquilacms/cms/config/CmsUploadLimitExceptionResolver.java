@@ -34,12 +34,17 @@ public class CmsUploadLimitExceptionResolver implements HandlerExceptionResolver
         return Ordered.HIGHEST_PRECEDENCE;
     }
 
+    /**
+     * Writes the 413 problem body itself and returns an empty {@code ModelAndView}, which means "handled". Returns
+     * null for any other exception, and for a path outside /cms/.
+     */
     @Override
     public ModelAndView resolveException(HttpServletRequest request, HttpServletResponse response, Object handler,
             Exception ex) {
         if (!(ex instanceof MaxUploadSizeExceededException tooLarge) || !isCmsPath(request)) {
             return null;
         }
+        // The exception does not always know the limit that was hit; the CMS's own limit is then the figure to show.
         long limit = tooLarge.getMaxUploadSize() > 0 ? tooLarge.getMaxUploadSize()
                 : props.media().maxUploadSize().toBytes();
         response.setStatus(413);
@@ -56,10 +61,12 @@ public class CmsUploadLimitExceptionResolver implements HandlerExceptionResolver
         return new ModelAndView(); // empty view: the response is already complete
     }
 
+    /** Escapes backslashes and double quotes, so that the request URI can sit inside a JSON string. */
     private static String jsonEscape(String s) {
         return s.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
+    /** Whether the request's path, with the context path taken off, is below /cms/. */
     private static boolean isCmsPath(HttpServletRequest request) {
         String uri = request.getRequestURI();
         String ctx = request.getContextPath();

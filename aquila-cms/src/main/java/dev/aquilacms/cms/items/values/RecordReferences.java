@@ -28,9 +28,11 @@ import org.springframework.beans.factory.ObjectFactory;
  */
 class RecordReferences {
 
+    // The two keys of a _refs note.
     private static final String MEDIA = "media";
     private static final String ITEMS = "items";
 
+    // Fetches the converters when first asked: the repeater converter that owns this is itself one of them.
     private final ObjectFactory<FieldConverters> converters;
     private final CmsRecordRegistry records;
 
@@ -59,6 +61,10 @@ class RecordReferences {
         RecordCodec.setRefs(record, toNote(targets));
     }
 
+    /**
+     * What one readable record refers to through its media and link fields, and through the lists of records inside it.
+     * The result is a new, mutable set.
+     */
     private Set<TargetRef> of(RecordModel record, CmsTypeRegistry types) {
         Set<TargetRef> out = new LinkedHashSet<>();
         BeanWrapper bean = PropertyAccessorFactory.forBeanPropertyAccess(record);
@@ -79,6 +85,7 @@ class RecordReferences {
         return out;
     }
 
+    /** Adds the target of one {@link MediaRef} or {@link LinkRef}; anything else, null included, is passed over. */
     private static void add(Object ref, CmsFieldDescriptor f, CmsTypeRegistry types, Set<TargetRef> out) {
         if (ref instanceof MediaRef media) {
             out.add(new TargetRef(TargetRef.MEDIA, media.id()));

@@ -43,6 +43,7 @@ public class CmsExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(CmsExceptionHandler.class);
 
+    /** 400, with the messages keyed by field name in an extra {@code errors} property of the problem body. */
     @ExceptionHandler(CmsValidationException.class)
     ProblemDetail validation(CmsValidationException e) {
         ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Validation failed");
@@ -60,11 +61,13 @@ public class CmsExceptionHandler extends ResponseEntityExceptionHandler {
                 headers, status, request);
     }
 
+    /** 404 with the exception's message. */
     @ExceptionHandler(CmsNotFoundException.class)
     ProblemDetail notFound(CmsNotFoundException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
+    /** 409 with the exception's message, which says why the action is refused. */
     @ExceptionHandler(CmsConflictException.class)
     ProblemDetail conflict(CmsConflictException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());

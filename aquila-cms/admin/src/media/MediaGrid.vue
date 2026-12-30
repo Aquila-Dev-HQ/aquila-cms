@@ -2,6 +2,9 @@
 import { adminMediaSrc } from './mediaPath'
 import type { AdminMediaView } from '../api/types'
 
+// A grid of media thumbnails, for the media page and the media picker. `selectable` decides what a click does:
+// 'none' emits `open` with the item, 'single' makes it the selection, 'multiple' adds it to or takes it out of the
+// selection. The selection is the v-model `selected`: media ids, in the order they were clicked.
 const props = defineProps<{ items: AdminMediaView[]; selectable: 'none' | 'single' | 'multiple' }>()
 const selected = defineModel<number[]>('selected', { default: () => [] })
 const emit = defineEmits<{ open: [item: AdminMediaView] }>()

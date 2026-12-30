@@ -48,6 +48,10 @@ final class RetargetOrmXml {
     private RetargetOrmXml() {
     }
 
+    /**
+     * The whole plan as one orm.xml document: a block per declaring class, mapped superclasses first, each holding
+     * one association element per retargeted field.
+     */
     static String toXml(List<AssociationRetarget> retargets) {
         Document document = newDocument();
         Element root = document.createElementNS(NAMESPACE, "entity-mappings");
@@ -68,6 +72,7 @@ final class RetargetOrmXml {
         return write(document);
     }
 
+    /** Whether the class carries {@code @Entity}; a declaring class that doesn't is a mapped superclass. */
     private static boolean isEntity(Class<?> c) {
         return c.isAnnotationPresent(Entity.class);
     }
@@ -81,6 +86,10 @@ final class RetargetOrmXml {
         return child(element, "attributes");
     }
 
+    /**
+     * One association element ({@code <many-to-one>} and so on) that names the field and its new target, with the
+     * annotation's own settings copied in. It is created but not yet attached to the document.
+     */
     private static Element association(Document document, AssociationRetarget retarget) {
         Element element = document.createElementNS(NAMESPACE, elementName(retarget.kind()));
         element.setAttribute("name", retarget.field().getName());
@@ -122,6 +131,7 @@ final class RetargetOrmXml {
         return element;
     }
 
+    /** The orm.xml element name for a kind of association. */
     private static String elementName(AssociationKind kind) {
         return switch (kind) {
             case MANY_TO_ONE -> "many-to-one";
@@ -163,6 +173,7 @@ final class RetargetOrmXml {
                 }));
     }
 
+    /** Creates an element in the orm.xml namespace, appends it to {@code parent} and returns it. */
     private static Element child(Element parent, String name) {
         Element child = parent.getOwnerDocument().createElementNS(NAMESPACE, name);
         parent.appendChild(child);
@@ -178,6 +189,7 @@ final class RetargetOrmXml {
         }
     }
 
+    /** The document as XML text, written by the JDK's transformer. */
     private static String write(Document document) {
         try {
             StringWriter out = new StringWriter();

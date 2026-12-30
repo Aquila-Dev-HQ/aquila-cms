@@ -22,6 +22,10 @@ public class ItemRepositories {
         this.em = em;
     }
 
+    /**
+     * The repository for the type's entity class, created on first use and then kept. It is typed as {@link Model}
+     * because the real class is only known at run time, hence the raw types.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public SimpleJpaRepository<Model, Long> forType(CmsTypeDescriptor t) {
         return cache.computeIfAbsent(t.entityClass(), c -> new SimpleJpaRepository(c, em));

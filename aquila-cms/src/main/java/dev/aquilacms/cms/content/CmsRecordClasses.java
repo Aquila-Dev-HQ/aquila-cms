@@ -23,12 +23,14 @@ public final class CmsRecordClasses {
         this.classes = classes;
     }
 
+    /** Lists the given record classes; the only way to make one, since the constructor is private. */
     // @SafeVarargs: a "Class<...>..." parameter is a generic array, which Java warns about at every call without this.
     @SafeVarargs
     public static CmsRecordClasses of(Class<? extends RecordModel>... classes) {
         return new CmsRecordClasses(List.of(classes));
     }
 
+    /** The listed classes, in the order given; the list cannot be changed. */
     public List<Class<? extends RecordModel>> classes() {
         return classes;
     }

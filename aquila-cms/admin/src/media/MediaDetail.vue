@@ -5,6 +5,8 @@ import { ApiError } from '../api/client'
 import { deleteMedia, mediaUsage, updateMediaAlt } from '../api/endpoints'
 import type { AdminMediaView, MediaUsage } from '../api/types'
 
+// The details of one media file, in the media page's side panel: a preview, its alt text, where it is used, and
+// Delete, which is disabled while anything uses the file. Emits the changed media item, or the id it deleted.
 const props = defineProps<{ media: AdminMediaView }>()
 const emit = defineEmits<{ updated: [media: AdminMediaView]; deleted: [id: number] }>()
 const toast = useToast()
@@ -22,6 +24,7 @@ onMounted(async () => {
   }
 })
 
+// Runs when the alt text input loses focus; saves only when the text has changed.
 async function saveAlt() {
   if (alt.value === (props.media.altText ?? '')) return
   try {
@@ -31,6 +34,7 @@ async function saveAlt() {
   }
 }
 
+// Copies the file's public URL as an absolute one, also when the server sent only a path.
 async function copyUrl() {
   await navigator.clipboard.writeText(new URL(props.media.url, window.location.origin).toString())
   toast.add({ title: 'URL copied' })
@@ -47,6 +51,7 @@ async function remove() {
   }
 }
 
+// A file size to read: whole kilobytes (at least 1) below one megabyte, else megabytes with one decimal.
 function size(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }

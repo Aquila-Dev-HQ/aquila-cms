@@ -116,10 +116,12 @@ public class ItemBinder {
         return out;
     }
 
+    /** The value of the item's title field, or null (when it is empty, or the type has no title field). */
     public String title(LoadedItem item) {
         return title(item.entity());
     }
 
+    /** {@link #title(LoadedItem)} for a bare entity, such as a link's target. */
     public String title(Model entity) {
         return LinkTargets.title(types, entity);
     }
@@ -219,6 +221,7 @@ public class ItemBinder {
         }
     }
 
+    /** Whether the value is a list of records that carries records the CMS could not read. */
     private static boolean hasUnread(Object value) {
         return value instanceof RecordList<?> list && !list.unread().isEmpty();
     }
@@ -254,6 +257,7 @@ public class ItemBinder {
         validate(item, BindMode.STRICT_EXCEPT_OPTIONS);
     }
 
+    /** Bean Validation on the entity and each extension, then each converter's own check of the stored value. */
     private void validate(LoadedItem item, BindMode mode) {
         Map<String, String> errors = new LinkedHashMap<>();
         validate(item.entity(), Set.of(), errors);
@@ -286,9 +290,12 @@ public class ItemBinder {
     }
 
     /**
-     * Must run before the item is modified. One that is in both is listed once, so that a request can't send it twice:
-     * the edit's if that has {@code _refs}, which the CMS wrote when it saved the edit. (The live one's may be missing,
-     * or old, if something other than the CMS wrote it; the two are otherwise equal.)
+     * The records the item holds that the CMS can't read ({@link WriteContext#unreadRecords()}): those in its live
+     * values first, then those in its pending edit.
+     *
+     * <p>Must run before the item is modified. One that is in both is listed once, so that a request can't send it
+     * twice: the edit's if that has {@code _refs}, which the CMS wrote when it saved the edit. (The live one's may be
+     * missing, or old, if something other than the CMS wrote it; the two are otherwise equal.)
      */
     private List<RawRecord> unreadRecords(LoadedItem item, Map<String, Object> pending) {
         List<CmsFieldDescriptor> repeaters =
@@ -312,6 +319,10 @@ public class ItemBinder {
         return out;
     }
 
+    /**
+     * The object to set the field on: the entity, or the extension that declares the field. Null when that extension
+     * has no row and {@code value} is empty, so that nothing needs storing.
+     */
     private Model ownerFor(LoadedItem item, CmsFieldDescriptor f, Object value) {
         ExtensionInfo info = extensionOf(item, f);
         if (info == null) {
@@ -321,6 +332,7 @@ public class ItemBinder {
         return item.extension(info.extensionClass()).orElseGet(() -> isEmpty(value) ? null : item.extensionOrCreate(info));
     }
 
+    /** The field's current value, from the entity or its extension; null when the extension has no row. */
     private Object get(LoadedItem item, CmsFieldDescriptor f) {
         ExtensionInfo info = extensionOf(item, f);
         Model owner = info == null ? item.entity() : item.extension(info.extensionClass()).orElse(null);
@@ -340,6 +352,7 @@ public class ItemBinder {
                 ? ReflectionUtils.getField(accessible(f), Hibernate.unproxy(owner)) : value;
     }
 
+    /** The field's Java field, opened for reflection. */
     private static Field accessible(CmsFieldDescriptor f) {
         ReflectionUtils.makeAccessible(f.field()); // the field is private
         return f.field();
@@ -355,6 +368,7 @@ public class ItemBinder {
         return null;
     }
 
+    /** Null or an empty collection: a value that is no reason to create an extension row. */
     private static boolean isEmpty(Object v) {
         return v == null || v instanceof Collection<?> c && c.isEmpty() && !hasUnread(v); // with those it only looks empty
     }

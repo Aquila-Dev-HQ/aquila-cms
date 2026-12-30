@@ -7,6 +7,7 @@ import MediaDetail from '../media/MediaDetail.vue'
 import MediaGrid from '../media/MediaGrid.vue'
 import MediaUpload from '../media/MediaUpload.vue'
 
+// The media library page: an upload area, the grid of every file, and a panel with the details of the file clicked.
 const toast = useToast()
 const items = ref<AdminMediaView[]>([])
 const current = ref<AdminMediaView | null>(null)
@@ -24,10 +25,12 @@ function show(item: AdminMediaView) {
   current.value = item
   open.value = true
 }
+// The panel saved a change: put the new version in the grid and in the panel.
 function updated(m: AdminMediaView) {
   items.value = items.value.map((i) => (i.id === m.id ? m : i))
   current.value = m
 }
+// The panel deleted the file: take it out of the grid and close the panel.
 function deleted(id: number) {
   items.value = items.value.filter((i) => i.id !== id)
   open.value = false

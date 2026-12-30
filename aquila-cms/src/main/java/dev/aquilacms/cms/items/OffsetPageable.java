@@ -18,6 +18,7 @@ public class OffsetPageable implements Pageable {
         this.limit = limit;
     }
 
+    // The page the offset falls in, rounded down: an offset need not be at the start of a page.
     @Override public int getPageNumber() { return (int) (offset / limit); }
     @Override public int getPageSize() { return limit; }
     @Override public long getOffset() { return offset; }

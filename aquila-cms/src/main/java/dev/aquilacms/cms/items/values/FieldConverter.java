@@ -17,6 +17,7 @@ import java.util.Set;
  */
 public interface FieldConverter {
 
+    /** The field types this converter handles; usually one. */
     Set<CmsFieldType> types();
 
     /** Entity value to what is serialised to JSON. */

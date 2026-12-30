@@ -1,3 +1,4 @@
+// A copy in which every object has its keys in alphabetical order and no undefined properties. Arrays keep their order.
 function sorted(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sorted)
   if (value !== null && typeof value === 'object') {

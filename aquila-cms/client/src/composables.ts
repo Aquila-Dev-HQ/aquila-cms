@@ -14,6 +14,7 @@ import { CmsError } from './errors.js'
 import { stableKey } from './stableKey.js'
 import type { EntryData, EntryList, EntryQuery, PublicEntry } from './types.js'
 
+// Whether the error is the one fetch rejects with when its request was aborted.
 function isAbort(e: unknown): boolean {
   return e instanceof Error && e.name === 'AbortError'
 }
@@ -67,6 +68,11 @@ function useLatest<R>(key: () => string | null, run: (signal: AbortSignal) => Pr
   return { result, loading, error, refresh: fetchNow }
 }
 
+/**
+ * A reactive list of a type's published entries, from the default client. Fetches at once, and again whenever `apiId`
+ * or `query` changes in value (a new object with the same content does not count). `data` and `total` are null until
+ * the first answer and after a failed request, which sets `error`; `refresh` asks again with the same arguments.
+ */
 export function useEntries<T = EntryData>(
   apiId: MaybeRefOrGetter<string>,
   query?: MaybeRefOrGetter<EntryQuery | undefined>,
@@ -90,6 +96,11 @@ export function useEntries<T = EntryData>(
   }
 }
 
+/**
+ * A reactive single entry, from the default client. Fetches at once, and again whenever `apiId` or `slug` changes.
+ * While `slug` is empty (a route parameter that is not there yet, say) no request is made and `data` is null. A
+ * failed request, a 404 included, sets `error` and leaves `data` null.
+ */
 export function useEntry<T = EntryData>(
   apiId: MaybeRefOrGetter<string>,
   slug: MaybeRefOrGetter<string | null | undefined>,

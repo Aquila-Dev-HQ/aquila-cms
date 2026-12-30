@@ -11,7 +11,7 @@ export function useUnsavedGuard(dirty: Ref<boolean>): void {
     if (dirty.value && !window.confirm('Leave without saving?')) return false
   }
   onBeforeRouteLeave(ask)
-  // /entries/1 -> /entries/2 reuses this component, so "leave" never fires; "update" covers that case.
+  // .../items/1 -> .../items/2 reuses this component, so "leave" never fires; "update" covers that case.
   onBeforeRouteUpdate(ask)
 
   const beforeUnload = (e: BeforeUnloadEvent) => {

@@ -44,6 +44,7 @@ public class UnmappedCmsTypes {
 
     private final List<Class<?>> found;
 
+    /** Does the check: scans the entity packages and logs a WARN for each class found. */
     public UnmappedCmsTypes(EntityRegistry entities, BeanFactory beanFactory, ResourceLoader resourceLoader) {
         ClassLoader loader = beanFactory instanceof ConfigurableBeanFactory cbf && cbf.getBeanClassLoader() != null
                 ? cbf.getBeanClassLoader() : ClassUtils.getDefaultClassLoader();
@@ -104,6 +105,7 @@ public class UnmappedCmsTypes {
                 .toList();
     }
 
+    /** The warning for one class: what is wrong and the fix, which includes extending {@code Model} if it doesn't. */
     static String message(Class<?> c) {
         String fix = Model.class.isAssignableFrom(c) ? "Add @Entity"
                 : "Add @Entity and extend " + Model.class.getName();

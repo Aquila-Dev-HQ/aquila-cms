@@ -55,14 +55,19 @@ import org.springframework.util.ClassUtils;
 public final class RecordScanner {
 
     /**
+     * What a scan found.
+     *
      * @param records            every record class, sorted by name
      * @param namesByElementType for each {@code X} of a {@code List<X>} of records: the record type names it may hold
      */
     public record Result(List<RecordDescriptor> records, Map<Class<?>, List<String>> namesByElementType) {
     }
 
+    // Classes from CmsRecordClasses beans, included whether or not a list leads to them.
     private final List<Class<?>> listed;
+    // The concrete subclasses of a record base in the application's packages.
     private final Function<Class<?>, List<Class<?>>> subclassesOf;
+    // What CmsTypeScanner asks while it reads a record's fields; for a list inside a record it asks namesFor below.
     private final CmsTypeScanner.Lookups lookups;
 
     // What has been found so far. A class gets its name before its fields are read, so it may contain itself.
@@ -71,6 +76,7 @@ public final class RecordScanner {
     private final Map<String, Class<?>> classByName = new LinkedHashMap<>();
     private final Deque<Class<? extends RecordModel>> toDescribe = new ArrayDeque<>();
 
+    /** Private: a scan is one use of {@link #scan}, which makes the scanner, runs it and gives the result. */
     private RecordScanner(List<Class<?>> listed, Function<Class<?>, List<Class<?>>> subclassesOf,
             Function<Class<?>, Class<? extends Model>> linkTargets, Function<Class<?>, List<String>> beansOf) {
         this.listed = listed;
@@ -107,6 +113,10 @@ public final class RecordScanner {
         return new RecordScanner(listed, subclassesOf, linkTargets, beansOf).run(elementTypes);
     }
 
+    /**
+     * Registers the listed classes, then the classes of every list on the entities, and then describes the fields of
+     * each class found, those reached through a list inside a record included.
+     */
     private Result run(Map<String, Class<?>> elementTypes) {
         listed.forEach(c -> register(CmsRecordClasses.class.getSimpleName(), c));
         elementTypes.forEach(this::namesFor);
@@ -237,6 +247,7 @@ public final class RecordScanner {
         return name;
     }
 
+    /** Whether no object of the class itself can be made: it is abstract or an interface. */
     private static boolean isAbstract(Class<?> c) {
         return Modifier.isAbstract(c.getModifiers()) && !c.isArray(); // Java calls every array class abstract
     }
@@ -251,6 +262,7 @@ public final class RecordScanner {
         }
     }
 
+    /** Fails at the first of these annotations that is from {@code jakarta.persistence}. */
     private static void refusePersistenceAnnotations(String where, Annotation[] annotations) {
         for (Annotation a : annotations) {
             if (a.annotationType().getPackageName().equals("jakarta.persistence")) {
@@ -280,6 +292,10 @@ public final class RecordScanner {
         }
     }
 
+    /**
+     * The record type name: the one given with {@code @CmsRecord}, or else the class name without its base's suffix, in
+     * lower case with hyphens ({@code AuthorLink} is {@code author-link}).
+     */
     private static String name(Class<?> c) {
         CmsRecord pinned = c.getAnnotation(CmsRecord.class);
         if (pinned == null) {

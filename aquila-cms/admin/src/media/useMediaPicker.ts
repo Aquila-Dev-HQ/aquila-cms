@@ -5,7 +5,9 @@ import type { AdminMediaView } from '../api/types'
 // pick() and awaits the answer: a promise that resolves when the user has chosen or cancelled.
 export const pickerState = reactive({
   open: false,
+  /** Whether the pick now open may answer more than one item. */
   multiple: false,
+  /** Answers the pick() that is waiting; null when none is. */
   resolve: null as ((value: AdminMediaView[] | null) => void) | null,
 })
 
@@ -17,6 +19,7 @@ export function settlePick(value: AdminMediaView[] | null): void {
   resolve?.(value)
 }
 
+/** Gives a component `pick`, which opens the shared picker and resolves with the chosen media, or null on cancel. */
 export function useMediaPicker() {
   function pick(opts: { multiple: boolean }): Promise<AdminMediaView[] | null> {
     settlePick(null) // a second pick cancels one still open

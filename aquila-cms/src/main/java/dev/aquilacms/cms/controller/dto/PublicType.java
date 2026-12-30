@@ -16,6 +16,7 @@ public record PublicType(
         @JsonProperty("fields") List<PublicField> fields,
         @JsonProperty("records") Map<String, PublicRecord> records) {
 
+    /** One field of the schema. {@code options} is as in the admin's description, without the text length limit. */
     public record PublicField(
             @JsonProperty("key") String key,
             @JsonProperty("label") String label,

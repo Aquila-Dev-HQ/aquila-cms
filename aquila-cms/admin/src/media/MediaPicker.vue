@@ -7,10 +7,13 @@ import MediaGrid from './MediaGrid.vue'
 import MediaUpload from './MediaUpload.vue'
 import { pickerState, settlePick } from './useMediaPicker'
 
+// The dialog that picks from the media library. AdminLayout mounts the only one; useMediaPicker's pick() opens it,
+// and Select or Cancel answers that call through settlePick. A file uploaded here is selected straight away.
 const toast = useToast()
 const items = ref<AdminMediaView[]>([])
 const selected = ref<number[]>([])
 
+// Every time it opens: nothing selected, and the library fetched again.
 watch(
   () => pickerState.open,
   async (open) => {

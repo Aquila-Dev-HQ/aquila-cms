@@ -10,10 +10,12 @@ export interface LinkItem {
 
 /** A blank title still has to be pickable. */
 export const linkLabel = (title: string | null | undefined) => title || '(untitled)'
+/** A stored link as an item of the menu. */
 export const toItem = (v: LinkValue): LinkItem => ({ label: linkLabel(v.title), value: v.id })
 // The picker only knows the id and label; the slug is filled in by the server on the next load.
 export const toLinkValue = (i: LinkItem): LinkValue => ({ id: i.value, title: i.label === '(untitled)' ? null : i.label, slug: null })
 
+/** How long typing has to pause before a search is sent, in milliseconds. */
 export const DEBOUNCE_MS = 300
 
 /**
@@ -40,6 +42,7 @@ export function useLinkSearch(field: () => FieldView) {
     }
   }
 
+  // Called on every change of the menu's search text; starts the wait again.
   function search(q: string) {
     clearTimeout(timer)
     timer = setTimeout(() => load(q), DEBOUNCE_MS)

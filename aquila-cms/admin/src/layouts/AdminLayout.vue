@@ -7,6 +7,8 @@ import { screens } from '../plugins'
 import { useTypes } from '../stores/types'
 import { useSession } from '../stores/session'
 
+// The frame around every page behind the login: the sidebar (the content types, Media, and the modules' screens), the
+// top bar with the user menu, and the current page in the body.
 const session = useSession()
 const types = useTypes()
 const router = useRouter()
@@ -26,6 +28,7 @@ const userMenu = computed(() => [
   [{ label: 'Log out', icon: 'i-lucide-log-out', onSelect: logOut }],
 ])
 
+// The user menu's "Log out".
 async function logOut() {
   try {
     await session.logout()

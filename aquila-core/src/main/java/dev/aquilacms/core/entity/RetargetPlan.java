@@ -39,6 +39,10 @@ public final class RetargetPlan {
     }
 
     /**
+     * Makes the plan: settles the active class of each base under the filter and class list in effect, then lists
+     * the associations to retarget. Throws {@link AquilaStartupException} when the classes break a rule (several
+     * entities kept for one base, say) or an association can't be retargeted.
+     *
      * @param effectiveFilter the filter Boot uses to choose the classes Hibernate gets
      * @param managedTypes    the finished list of those classes, or null if there is none. Boot makes it from its scan
      *                        and that filter; an application may write its own, and the filter is then never asked
@@ -121,10 +125,15 @@ public final class RetargetPlan {
         return new DefaultEntityResolver.Resolution(excluded, activeByBase, unkept);
     }
 
+    /** Whether the class is an {@code @Entity} that is not abstract. */
     private static boolean isConcreteEntity(Class<?> c) {
         return c.isAnnotationPresent(Entity.class) && !Modifier.isAbstract(c.getModifiers());
     }
 
+    /**
+     * The error for a host filter that keeps no entity for a base, or several. Returned rather than thrown, because
+     * keeping none is not an error by itself: only the message is stored then.
+     */
     private static AquilaStartupException notExactlyOne(Class<?> base, List<Class<?>> entities, List<Class<?>> kept) {
         String problem = kept.isEmpty()
                 ? "keeps no entity for the replaceable base " + base.getName() + " (it drops " + names(entities) + ")"
@@ -133,6 +142,7 @@ public final class RetargetPlan {
                 + ". Have it keep exactly one of them, or remove it to use Aquila's (see DefaultEntityFilter)");
     }
 
+    /** The class names as a bracketed list, for an error message. */
     private static String names(List<Class<?>> classes) {
         return classes.stream().map(Class::getName).toList().toString();
     }

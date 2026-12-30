@@ -31,6 +31,11 @@ import org.hibernate.engine.config.spi.ConfigurationService;
  */
 public final class RetargetMetadataContributor implements MetadataSourcesContributor {
 
+    /**
+     * Adds the generated orm.xml to Hibernate's sources, or nothing when no plan was passed in the settings.
+     *
+     * @throws AquilaStartupException if there is a plan but the application switched XML mappings off
+     */
     @Override
     public void contribute(MetadataSources metadataSources) {
         var services = metadataSources.getServiceRegistry();
@@ -66,6 +71,7 @@ public final class RetargetMetadataContributor implements MetadataSourcesContrib
         metadataSources.addInputStream(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
     }
 
+    /** The planned fields as {@code Class.field}, comma-separated, for an error message. */
     private static String names(List<AssociationRetarget> retargets) {
         return retargets.stream().map(r -> r.declaringClass().getName() + "." + r.field().getName())
                 .collect(Collectors.joining(", "));

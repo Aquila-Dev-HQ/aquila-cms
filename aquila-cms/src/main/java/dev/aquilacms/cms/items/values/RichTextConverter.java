@@ -24,6 +24,7 @@ public class RichTextConverter implements FieldConverter {
         return Set.of(CmsFieldType.RICH_TEXT);
     }
 
+    /** The stored HTML as it is for the admin; for the public API, with the URLs of library images made absolute. */
     @Override
     public Object read(Object entityValue, CmsFieldDescriptor f, ReadContext ctx) {
         if (entityValue == null || ctx.mode() == ReadMode.ADMIN) {
@@ -32,6 +33,11 @@ public class RichTextConverter implements FieldConverter {
         return sanitizer.absolutize((String) entityValue, ctx.publicBaseUrl());
     }
 
+    /**
+     * Cleans the HTML and adds the library images found in it to {@link WriteContext#richTextMedia()}. HTML with
+     * nothing left after cleaning becomes null; anything but a string, or cleaned HTML over the maximum length, is
+     * refused.
+     */
     @Override
     public Object write(Object requestValue, CmsFieldDescriptor f, WriteContext ctx) {
         if (requestValue == null) {

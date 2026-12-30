@@ -1,5 +1,6 @@
 import type { AdminItem, EntryStatus, TypeView } from '../api/types'
 
+/** What `entryActions` decides from. */
 export interface EntryState {
   /** False for an entry that has not been saved yet. */
   exists: boolean
@@ -10,6 +11,7 @@ export interface EntryState {
   dirty: boolean
 }
 
+/** What the editor may do in a state. A `hint` is the tooltip that says why the button is disabled. */
 export interface EntryActions {
   saveDraft: boolean
   publish: { enabled: boolean; hint?: string }
@@ -34,6 +36,7 @@ export function entryActions(s: EntryState): EntryActions {
   }
 }
 
+/** The buttons the entry editor can show. */
 export type ActionName = 'save' | 'publish' | 'unpublish' | 'discard' | 'trash' | 'restore' | 'deletePermanently' | 'delete'
 
 /**

@@ -29,6 +29,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ 'update:modelValue': [value: Record<string, unknown>] }>()
 
+// A field changed: emit a copy of the values with that one replaced.
 function set(key: string, value: unknown) {
   emit('update:modelValue', { ...props.modelValue, [key]: value })
 }
@@ -37,12 +38,16 @@ function set(key: string, value: unknown) {
 const whole = computed(() => props.form ?? readonly(props.modelValue))
 const enclosing = computed(() => props.record && readonly(props.record))
 
+// Where this form is in the content type, by which the editors of its fields are found; undefined without a type.
 const place = computed<FieldPlace | undefined>(() =>
   props.typeApiId === undefined ? undefined : { typeApiId: props.typeApiId, path: props.path ?? '' },
 )
+// What the lists inside are told, however deep they are: this form's place, and expandAll, which a form inside
+// another takes over from the outer one.
 const outer = inject(FORM_CONTEXT, undefined)
 provide(FORM_CONTEXT, computed(() => ({ place: place.value, expandAll: props.expandAll || (outer?.value.expandAll ?? false) })))
 
+// The sections name their fields by key, in the order to draw them; a key that is no field is skipped.
 const byKey = computed(() => new Map(props.fields.map((f) => [f.key, f])))
 const groups = computed(() =>
   props.sections.map((s) => ({ label: s.label, fields: s.keys.map((k) => byKey.value.get(k)).filter((f): f is FieldView => !!f) })),

@@ -18,17 +18,22 @@ export type FieldType =
   | 'links'
   | 'repeater'
 
+/** Whether a publishable item is live. One that is live and has newer edits waiting is still PUBLISHED. */
 export type EntryStatus = 'DRAFT' | 'PUBLISHED'
 
 /** Mirrors dev.aquilacms.cms.controller.dto.AdminTypeView.FieldView. `options` depends on `type`: select {values, labels}, text/longText {maxLength}, number {integer, min, max}, link/links {target}, repeater {records: string[], mixed: boolean}. */
 export interface FieldView {
   key: string
   label: string
+  /** A hint for the editor, shown with the field in the form. */
   help: string | null
   type: FieldType
   required: boolean
+  /** Gets a column in the item list. */
   listed: boolean
+  /** Covered by the item list's text search. */
   searchable: boolean
+  /** Can be filtered on; the list page offers a filter for a select, boolean or link field. */
   filterable: boolean
   options: Record<string, unknown> | null
 }
@@ -65,12 +70,18 @@ export interface RecordValue {
 export interface TypeView {
   apiId: string
   name: string
+  /** The name of the list of items, as in the sidebar. */
   plural: string
   description: string | null
+  /** The key of the field that holds an item's title. */
   titleFieldKey: string | null
+  /** Items have a draft stage and a slug, and are published and unpublished. */
   publishable: boolean
+  /** Deleting an item moves it to the trash, from where it can be restored. */
   softDeletable: boolean
+  /** Whether the public read API serves this type. */
   publicApi: boolean
+  /** The order of the list when no sort is asked for; without one the server uses its own default. */
   defaultSort: string | null
   fields: FieldView[]
   sections: SectionView[]
@@ -143,6 +154,7 @@ export interface LinkValue {
 /** Mirrors dev.aquilacms.cms.controller.dto.AdminMediaView. */
 export interface AdminMediaView {
   id: number
+  /** May be absolute, when the site sets aquila.cms.public-base-url; see media/mediaPath.ts. */
   url: string
   altText: string | null
   width: number | null
@@ -154,9 +166,11 @@ export interface AdminMediaView {
 
 /** Mirrors dev.aquilacms.cms.service.MediaService.MediaUsage. */
 export interface MediaUsage {
+  /** null for an entity that the CMS does not manage. */
   typeApiId: string | null
   itemId: number
   title: string | null
+  /** How the file is used: "field", "rich text", "pending edit" or "a list field". */
   via: string
 }
 

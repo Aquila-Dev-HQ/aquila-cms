@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/cms/api/admin")
 public class AuthController {
 
+    /** The JSON body of a login. */
     public record LoginRequest(@JsonProperty("username") String username, @JsonProperty("password") String password) {}
 
     private final CmsAuthenticator authenticator;
@@ -47,12 +48,17 @@ public class AuthController {
         this.plugins = plugins;
     }
 
+    /** GET /config: the site's name and the URLs of the modules' admin bundles. Needs no login. */
     @GetMapping("/config")
     public Map<String, Object> config() {
         // Public, and asked for once when the admin app starts: before login it already knows which bundles to load.
         return Map.of("siteName", properties.siteName(), "plugins", plugins.urls());
     }
 
+    /**
+     * POST /login: checks the username and password and keeps the login in the HTTP session. Answers the username,
+     * or a 401 problem when they are wrong. Needs no login, but like every POST it needs the CSRF token.
+     */
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest body, HttpServletRequest request,
             HttpServletResponse response) {
@@ -80,6 +86,7 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("username", auth.getName()));
     }
 
+    /** POST /logout: forgets the CMS login and keeps the rest of the HTTP session. Answers 204. */
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response) {
         // Do NOT invalidate the whole HTTP session: the host may keep its own data (cart, its own login) in it, and
@@ -99,6 +106,7 @@ public class AuthController {
         csrf.saveToken(csrf.generateToken(request), request, response);
     }
 
+    /** GET /me: the username of the login. An anonymous request never gets here: the filter chain answers it 401. */
     @GetMapping("/me")
     public Map<String, String> me(Principal principal) {
         return Map.of("username", principal.getName());

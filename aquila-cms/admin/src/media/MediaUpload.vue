@@ -4,12 +4,16 @@ import { ApiError } from '../api/client'
 import { uploadMedia } from '../api/endpoints'
 import type { AdminMediaView } from '../api/types'
 
+// An upload area for the media library, on the media page and in the media picker. Each chosen file is uploaded at
+// once and gets a row that shows how it went; `uploaded` is emitted for every file that arrived.
 const emit = defineEmits<{ uploaded: [media: AdminMediaView] }>()
 
+// One line of the progress list. `message` says why an upload failed.
 interface Row { name: string; state: 'uploading' | 'done' | 'error'; message?: string }
 const rows = ref<Row[]>([])
 const files = ref<File[]>([])
 
+// Uploads one file and keeps its row up to date. A failure only marks that row; the other files carry on.
 async function uploadOne(file: File) {
   const row: Row = { name: file.name, state: 'uploading' }
   rows.value.push(row)
@@ -24,6 +28,8 @@ async function uploadOne(file: File) {
   }
 }
 
+// The upload area hands over the chosen files. Its own value is emptied again, so it never shows or repeats them;
+// the files are uploaded side by side.
 async function onFiles(picked: File[] | null | undefined) {
   const batch = picked ?? []
   files.value = []

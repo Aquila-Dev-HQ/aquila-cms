@@ -18,10 +18,12 @@ final class RecordRegistries {
     private RecordRegistries() {
     }
 
+    /** Called by a registry bean once Spring has built it. */
     static void add(CmsRecordRegistry registry) {
         RUNNING.add(registry);
     }
 
+    /** Called by a registry bean when its application stops. */
     static void remove(CmsRecordRegistry registry) {
         RUNNING.remove(registry);
     }

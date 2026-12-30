@@ -14,9 +14,14 @@ import java.util.Set;
  */
 public class RecordErrors extends FieldValueException {
 
+    // Message by path, in the order the problems were found.
     private final Map<String, String> errors;
 
-    /** @param errors at least one */
+    /**
+     * The exception's own message is the first of them.
+     *
+     * @param errors at least one
+     */
     public RecordErrors(Map<String, String> errors) {
         super(errors.values().iterator().next());
         this.errors = Collections.unmodifiableMap(new LinkedHashMap<>(errors));
@@ -27,6 +32,7 @@ public class RecordErrors extends FieldValueException {
         this(Map.of("", message));
     }
 
+    /** The messages by path, in the order they were found. Unmodifiable. */
     public Map<String, String> errors() {
         return errors;
     }

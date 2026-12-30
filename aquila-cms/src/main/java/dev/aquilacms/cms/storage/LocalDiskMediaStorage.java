@@ -16,6 +16,7 @@ public class LocalDiskMediaStorage implements MediaStorage {
 
     private final Path root;
 
+    /** Makes sure the directory exists, creating it and its parents; an {@code UncheckedIOException} when it can't. */
     public LocalDiskMediaStorage(Path root) {
         this.root = root.toAbsolutePath().normalize();
         try {
@@ -25,6 +26,7 @@ public class LocalDiskMediaStorage implements MediaStorage {
         }
     }
 
+    /** Refuses an extension that is not 1 to 10 lower-case letters or digits, so the stored name is a plain name. */
     @Override
     public String store(InputStream in, String extension) {
         if (extension == null || !extension.matches("[a-z0-9]{1,10}")) {

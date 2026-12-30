@@ -4,8 +4,11 @@ export type EntryData = Record<string, unknown>
 /** Mirrors the Java record `PublicEntry`. */
 export interface PublicEntry<T = EntryData> {
   id: number
+  /** The server sends null for a type that is not publishable. */
   slug: string
+  /** An ISO-8601 instant. The server sends null for a type that is not publishable. */
   publishedAt: string
+  /** An ISO-8601 instant. */
   updatedAt: string
   data: T
 }
@@ -13,9 +16,11 @@ export interface PublicEntry<T = EntryData> {
 /** Mirrors the Java record `EntryPage`. */
 export interface EntryList<T = EntryData> {
   items: PublicEntry<T>[]
+  /** Counts every match, ignoring `limit` and `offset`. */
   total: number
 }
 
+/** The kinds of field, by the names the API uses (the JSON names of the Java enum `CmsFieldType`). */
 export type FieldTypeName =
   | 'text'
   | 'longText'
@@ -38,6 +43,7 @@ export interface PublicField {
   label: string
   type: FieldTypeName
   required: boolean
+  /** Depends on `type`: a select's values, a text's length, a number's bounds, a link's target, a list's classes. */
   options: Record<string, unknown>
 }
 
@@ -53,6 +59,7 @@ export interface PublicType {
   apiId: string
   name: string
   description: string | null
+  /** The key of the field that holds an entry's title. */
   titleFieldKey: string | null
   fields: PublicField[]
   /** The record classes of the repeater fields, also nested ones, by name. Empty for a type without any. */
@@ -82,18 +89,26 @@ export interface CmsLink {
   slug: string | null
 }
 
+/** What to ask a list for. Everything is optional. */
 export interface EntryQuery {
+  /** The page size. The server takes 20 when it is left out, and gives at most 100. */
   limit?: number
+  /** How many matches to skip. */
   offset?: number
+  /** A field key, with `-` in front for descending order. Left out, the type's default order applies. */
   sort?: string
+  /** Field key to wanted value, for the fields the type allows filtering on. An undefined one is left out. */
   filters?: Record<string, string | number | boolean | undefined>
 }
 
+/** The options of `createCmsClient` and `configureCms`. */
 export interface CmsOptions {
   /** Where the CMS API lives. Defaults to '/cms/api' (same origin). */
   baseUrl?: string
 }
 
+/** Per-request options, the last argument of every client function. */
 export interface RequestOptions {
+  /** Aborts the request. The promise then rejects with the browser's own AbortError, not with a CmsError. */
   signal?: AbortSignal
 }

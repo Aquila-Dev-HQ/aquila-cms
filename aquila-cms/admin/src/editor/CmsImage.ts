@@ -1,12 +1,14 @@
 import { Node } from '@tiptap/core'
 import { mediaPath } from '../media/mediaPath'
 
+/** What `insertCmsImage` takes: the media item's id (written as data-cms-media), and the src and alt to show. */
 export interface CmsImageAttrs {
   mediaId: number | string
   src: string
   alt?: string | null
 }
 
+// Tells TypeScript about the command this node adds, so that editor.chain().insertCmsImage(...) type-checks.
 declare module '@tiptap/core' {
   interface Commands<ReturnType> {
     cmsImage: {

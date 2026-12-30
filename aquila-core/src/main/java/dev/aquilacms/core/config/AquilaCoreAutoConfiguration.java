@@ -38,6 +38,7 @@ import org.springframework.util.StringUtils;
 @AutoConfiguration(beforeName = "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration")
 public class AquilaCoreAutoConfiguration {
 
+    /** The bean that runs the modules' migrations; named so that other bean definitions can depend on it. */
     private static final String MODULE_MIGRATOR = "aquilaCoreModuleMigrator";
     /** The bean with which Spring Boot's Flyway auto-configuration runs the site's own migrations. */
     private static final String SITE_FLYWAY = "flywayInitializer";

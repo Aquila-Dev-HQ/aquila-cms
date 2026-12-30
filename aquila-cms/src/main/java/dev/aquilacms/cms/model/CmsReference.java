@@ -28,12 +28,14 @@ public class CmsReference {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // The apiId of the content type whose item holds the reference.
     @Column(name = "source_type", nullable = false, length = 100)
     private String sourceType;
 
     @Column(name = "source_id", nullable = false)
     private long sourceId;
 
+    // What is pointed at: MEDIA for a media file, otherwise the apiId of the linked item's content type.
     @Column(name = "target_type", nullable = false, length = 100)
     private String targetType;
 

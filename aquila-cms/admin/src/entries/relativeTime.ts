@@ -1,3 +1,5 @@
+// The units a difference is told in, largest first, each with its length in seconds. A month counts as 30 days and a
+// year as 365, which is close enough for "3 months ago".
 const units: [Intl.RelativeTimeFormatUnit, number][] = [
   ['year', 365 * 24 * 3600],
   ['month', 30 * 24 * 3600],

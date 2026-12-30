@@ -16,6 +16,7 @@ import java.time.Instant;
 @Embeddable
 public class Publication {
 
+    // The item's name in URLs, unique within its type. Made from the title when the editor gives none (see Slugs).
     @Column(name = "slug", length = 100)
     private String slug;
 
@@ -24,6 +25,7 @@ public class Publication {
     @Column(name = "status", nullable = false, length = 16)
     private PublicationStatus status = PublicationStatus.DRAFT;
 
+    // Set the first time the item is published; the CMS does not change it after that, so republishing keeps the date.
     @Column(name = "published_at")
     private Instant publishedAt;
 
@@ -51,6 +53,7 @@ public class Publication {
         this.publishedAt = publishedAt;
     }
 
+    /** Whether the item is live rather than a draft. */
     public boolean isPublished() {
         return status == PublicationStatus.PUBLISHED;
     }

@@ -19,6 +19,7 @@ const place = computed(() => context?.value.place && placeOf(context.value.place
 const OPEN_UP_TO = 3
 
 const items = computed(() => (Array.isArray(props.modelValue) ? (props.modelValue as RecordValue[]) : []))
+// The class of a record; undefined when the content type no longer has it.
 const typeOf = (record: RecordValue) => props.records[record._type]
 
 // What the list knows about a record (open, errors) is kept by key, so it follows the record when it moves. The key is
@@ -33,6 +34,7 @@ function keyOf(record: RecordValue): string {
 }
 
 // ---- open and collapsed
+// `known` holds the keys of the records seen so far, `expanded` those whose card is open.
 const known = new Set<string>()
 const expanded = ref(new Set<string>())
 // Decided once per record, when it first appears: adding a fourth record must not collapse the other three.
@@ -46,11 +48,13 @@ watch(
   },
   { immediate: true },
 )
+// Opens a collapsed card and collapses an open one.
 function toggle(key: string) {
   if (!expanded.value.delete(key)) expanded.value.add(key)
 }
 
 // ---- errors
+// The messages for each card, by record key, and those that name no record of this list, shown below it.
 const cardErrors = shallowRef(new Map<string, CardErrors>())
 const otherErrors = shallowRef<string[]>([])
 // The server names a record by its position in the list that was sent. The user may move or remove records before the
@@ -84,14 +88,18 @@ watch(
 const root = useTemplateRef<HTMLElement>('root')
 const list = useTemplateRef<HTMLElement>('list')
 
+// A card's form changed its record: put the new one in its place.
 function update(index: number, record: RecordValue) {
   emit('update:modelValue', items.value.map((r, i) => (i === index ? record : r)))
 }
 
+// The names of the record classes this list may hold. A mixed list offers them in a menu under Add; any other list
+// adds a record of the first.
 const names = computed(() => (Array.isArray(props.field.options?.records) ? (props.field.options.records as string[]) : []))
 const choices = computed(() =>
   names.value.filter((name) => props.records[name]).map((name) => ({ label: props.records[name].label, onSelect: () => add(name) })),
 )
+// Adds a new record of the class at the end, with its card open, and scrolls it into view.
 async function add(name: string) {
   const record = emptyRecord(props.records[name], place.value)
   known.add(record._id!)
@@ -102,6 +110,7 @@ async function add(name: string) {
   list.value?.lastElementChild?.scrollIntoView?.({ block: 'nearest' })
 }
 
+// Removes the record at the position and moves the keyboard focus on.
 async function remove(index: number) {
   emit('update:modelValue', items.value.filter((_, i) => i !== index))
   await nextTick()
@@ -110,6 +119,7 @@ async function remove(index: number) {
   next?.querySelector('button')?.focus()
 }
 
+// Moves the record at `from` to the position `to`.
 function move(from: number, to: number) {
   const next = [...items.value]
   const [moved] = next.splice(from, 1)

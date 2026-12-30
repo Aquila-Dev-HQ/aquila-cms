@@ -15,11 +15,13 @@ public class DateConverter implements FieldConverter {
         return Set.of(CmsFieldType.DATE);
     }
 
+    /** The ISO form, {@code yyyy-MM-dd}. */
     @Override
     public Object read(Object entityValue, CmsFieldDescriptor f, ReadContext ctx) {
         return entityValue == null ? null : entityValue.toString();
     }
 
+    /** Null or a blank string clears the field; anything but a {@code yyyy-MM-dd} string is refused. */
     @Override
     public Object write(Object requestValue, CmsFieldDescriptor f, WriteContext ctx) {
         if (requestValue == null || requestValue instanceof String s && s.isBlank()) {

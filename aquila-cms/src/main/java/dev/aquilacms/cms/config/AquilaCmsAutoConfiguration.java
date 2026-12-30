@@ -71,6 +71,10 @@ import org.springframework.orm.jpa.persistenceunit.PersistenceManagedTypes;
 public class AquilaCmsAutoConfiguration {
 
     // Spring passes the bound properties into the constructor (constructor injection); failing here aborts startup.
+    /**
+     * Refuses to start without a usable admin password: {@code aquila.cms.admin.password-hash} must be set and must
+     * begin with an encoder prefix such as {@code {bcrypt}}.
+     */
     public AquilaCmsAutoConfiguration(AquilaCmsProperties properties) {
         String hash = properties.admin().passwordHash();
         if (hash == null || hash.isBlank()) {
@@ -125,6 +129,7 @@ public class AquilaCmsAutoConfiguration {
     // ask for its type. Spring injects the MessageSource parameter; there is always one, because the context registers
     // a "messageSource" bean, which Boot backs with the host's messages.properties when it has one.
     // @ConditionalOnMissingBean lets a host supply its own CmsLabels and have ours back off.
+    /** The labels of types, fields and records, looked up in the site's messages file. */
     @Bean
     @ConditionalOnMissingBean
     public dev.aquilacms.cms.types.CmsLabels aquilaCmsLabels(MessageSource messageSource) {

@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class ItemSearch {
 
+    /** The largest page either audience can ask for; a higher {@code limit} is capped to this. */
     public static final int MAX_LIMIT = 100;
     private static final int PUBLIC_DEFAULT_LIMIT = 20;
     private static final int ADMIN_DEFAULT_LIMIT = 25;
@@ -48,6 +49,11 @@ public class ItemSearch {
         return a == Audience.PUBLIC ? PUBLIC_DEFAULT_LIMIT : ADMIN_DEFAULT_LIMIT;
     }
 
+    /**
+     * One page of the type's items that the audience may see and the query asks for, with the total number of
+     * matches. Everything wrong with the query (limit, offset, status, an unknown filter or sort key, a filter value
+     * that doesn't parse) is reported together in one {@link CmsValidationException}, before any SQL runs.
+     */
     public ItemPage search(CmsTypeDescriptor t, ItemQuery q, Audience a) {
         // Messages ported from the old public ContentController.
         Map<String, String> errors = new LinkedHashMap<>();

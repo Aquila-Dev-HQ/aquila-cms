@@ -21,6 +21,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 public class CmsMigrationConfiguration {
 
+    // Name of the migrator bean; every EntityManagerFactory is made to depend on it.
     static final String BEAN_NAME = "aquilaCmsFlyway";
     // Bean name under which Spring Boot's Flyway auto-configuration runs the HOST's migrations.
     static final String HOST_FLYWAY_BEAN = "flywayInitializer";
@@ -68,6 +69,10 @@ public class CmsMigrationConfiguration {
 
         private final Flyway flyway;
 
+        /**
+         * Configures Flyway for the data source's database, with that vendor's scripts. Nothing runs until
+         * {@link #migrate}.
+         */
         CmsMigrator(DataSource dataSource) {
             String vendor = detectVendor(dataSource);
             this.flyway = Flyway.configure()
@@ -82,10 +87,16 @@ public class CmsMigrationConfiguration {
                     .load();
         }
 
+        /** Applies the CMS migrations that have not run yet. Spring calls it as the bean's init method. */
         public void migrate() {
             flyway.migrate();
         }
 
+        /**
+         * {@code "postgresql"} or {@code "h2"}, worked out from the JDBC URL of a connection. Throws an
+         * {@code IllegalStateException}, which stops the startup, for any other database or when no connection can be
+         * had.
+         */
         static String detectVendor(DataSource dataSource) {
             String url;
             try (Connection c = dataSource.getConnection()) {

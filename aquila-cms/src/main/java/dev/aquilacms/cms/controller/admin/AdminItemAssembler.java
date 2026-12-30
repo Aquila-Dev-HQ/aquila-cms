@@ -81,6 +81,7 @@ public class AdminItemAssembler {
                 .map(i -> new LinkOption(i.entity().getId(), binder.title(i))).toList();
     }
 
+    /** Which of these ids have a pending revision, found with one query for all of them. */
     private Set<Long> pendingIds(CmsTypeDescriptor t, List<Long> ids) {
         if (ids.isEmpty()) {
             return Set.of();
@@ -88,6 +89,9 @@ public class AdminItemAssembler {
         return new HashSet<>(revisionRows.findEntityIdsWithState(t.apiId(), RevisionState.PENDING, ids));
     }
 
+    /**
+     * Builds the response for one loaded item, reading every field (lazy links included) inside the open transaction.
+     */
     private AdminItemResponse assemble(LoadedItem item, boolean hasPending) {
         PublicationView publication = null;
         if (item.entity() instanceof Publishable p) {

@@ -22,6 +22,10 @@ public class NumberConverter implements FieldConverter {
         return entityValue;
     }
 
+    /**
+     * Null or a blank string clears the field. Otherwise the number in the field's Java type: for a whole-number field
+     * a fraction is refused, and so is a value that does not fit the type.
+     */
     @Override
     public Object write(Object requestValue, CmsFieldDescriptor f, WriteContext ctx) {
         BigDecimal b = parse(requestValue);
@@ -55,6 +59,10 @@ public class NumberConverter implements FieldConverter {
         return entityValue;
     }
 
+    /**
+     * The request value as an exact decimal; null for null or a blank string. Anything that is not a number or a
+     * numeric string is refused.
+     */
     private static BigDecimal parse(Object raw) {
         if (raw == null) {
             return null;

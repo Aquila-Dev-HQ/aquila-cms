@@ -56,4 +56,5 @@ const CmsOrderedList = OrderedList.extend({
 
 // Checked against the other StarterKit nodes and marks: only heading (level, rendered as the tag), link
 // and code block carried attributes that reach the HTML, and those are handled above.
+/** What RichTextField adds to the StarterKit: the library image, and the replacements for what is switched off. */
 export const cmsExtensions = [CmsImage, CmsLink, CmsCodeBlock, CmsOrderedList, PlainHorizontalRule]

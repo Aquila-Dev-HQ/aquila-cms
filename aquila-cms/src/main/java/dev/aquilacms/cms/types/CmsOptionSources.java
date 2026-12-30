@@ -41,6 +41,7 @@ public class CmsOptionSources {
         return names;
     }
 
+    /** The one bean that is not a {@code @Fallback}, if there is exactly one; otherwise all the names, undecided. */
     private static List<String> onlyNonFallback(ConfigurableListableBeanFactory beans, List<String> names) {
         List<String> regular = preferred(names,
                 name -> !definition(beans, name).map(BeanDefinition::isFallback).orElse(false));

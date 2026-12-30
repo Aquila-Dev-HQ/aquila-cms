@@ -69,6 +69,7 @@ import org.springframework.core.annotation.AnnotatedElementUtils;
  */
 public final class CmsTypeScanner {
 
+    // Lower-case words and digits joined by single hyphens, as in blog-post.
     private static final Pattern API_ID = Pattern.compile("^[a-z0-9]+(?:-[a-z0-9]+)*$");
 
     /**
@@ -99,16 +100,24 @@ public final class CmsTypeScanner {
     private record Kind(CmsFieldType type, boolean integer, Class<? extends Model> linkTarget,
             Class<? extends Enum<?>> enumType, List<String> records, boolean mixed) {
 
+        /** A kind that its field type describes in full. */
         static Kind of(CmsFieldType type) {
             return new Kind(type, false, null, null, List.of(), false);
         }
 
+        /** A {@code LINK} or {@code LINKS} to this target. */
         static Kind link(CmsFieldType type, Class<? extends Model> target) {
             return new Kind(type, false, target, null, List.of(), false);
         }
     }
 
-    /** @param extensions the type's extensions (from the entity registry), in order */
+    /**
+     * Describes one content type: checks its {@code @CmsType}, reads its own fields and those of each extension, and
+     * checks the rules that span fields (a name only once, exactly one title, a String, on the entity itself, and the
+     * embedded field of each capability).
+     *
+     * @param extensions the type's extensions (from the entity registry), in order
+     */
     public static CmsTypeDescriptor describe(Class<? extends Model> entityClass, List<ExtensionInfo> extensions,
             Lookups lookups) {
         String where = entityClass.getName();
@@ -208,6 +217,11 @@ public final class CmsTypeScanner {
         return result;
     }
 
+    /**
+     * Describes one {@code @CmsField} and checks every rule for a single field: its name, its getter and setter, its
+     * type, its options and its flags. {@code beanClass} is the class being scanned, which becomes the field's owner
+     * also when a superclass declares the field.
+     */
     private static CmsFieldDescriptor describeField(Field f, CmsField ann, Class<?> beanClass, Lookups lookups) {
         String where = beanClass.getName() + "." + f.getName();
         Class<?> javaType = f.getType();
@@ -428,6 +442,7 @@ public final class CmsTypeScanner {
         throw new AquilaStartupException(where + ": the CMS cannot map a field of type " + javaType.getName());
     }
 
+    /** A list of records: asks {@code recordsOf} for the record type names a {@code List<element>} may hold. */
     private static Kind repeater(String where, Class<?> element, Lookups lookups) {
         return new Kind(CmsFieldType.REPEATER, false, null, null, lookups.recordsOf().apply(where, element),
                 element.isAnnotationPresent(CmsRecordBase.class));
@@ -461,6 +476,7 @@ public final class CmsTypeScanner {
                 && c != MediaRef.class && c != LinkRef.class;
     }
 
+    /** Fails if the field sets title, listed, searchable or filterable; {@code place} is where that isn't available. */
     private static void refuseListFlags(String where, CmsField ann, String place) {
         String flag = ann.title() ? "title" : ann.listed() ? "listed" : ann.searchable() ? "searchable"
                 : ann.filterable() ? "filterable" : null;
@@ -484,6 +500,10 @@ public final class CmsTypeScanner {
         return inRecord ? null : columnLength(f); // a value inside a record has no column of its own
     }
 
+    /**
+     * The length of the field's column: {@code @Column(length)}, or 255 without {@code @Column}. Null when the entity
+     * spells out the column's type itself (see {@link #maxLength}).
+     */
     private static Integer columnLength(Field f) {
         Column column = f.getAnnotation(Column.class);
         if (f.isAnnotationPresent(Lob.class) || f.isAnnotationPresent(JdbcTypeCode.class)
@@ -528,6 +548,7 @@ public final class CmsTypeScanner {
                 + " = new " + embeddable.getSimpleName() + "();");
     }
 
+    /** Whether the element carries the annotation, also through a meta-annotation (see the class comment). */
     private static boolean has(AnnotatedElement f, Class<? extends java.lang.annotation.Annotation> annotation) {
         return AnnotatedElementUtils.hasAnnotation(f, annotation);
     }
@@ -550,6 +571,7 @@ public final class CmsTypeScanner {
                 + "a @CmsType");
     }
 
+    /** The class a link to {@code target} leads to; fails when that is not a {@code @CmsType}. */
     private static Class<? extends Model> linkTarget(String where, Class<?> target, Lookups lookups) {
         Class<? extends Model> resolved = lookups.linkTargets().apply(target);
         if (resolved == null) {
@@ -558,6 +580,7 @@ public final class CmsTypeScanner {
         return resolved;
     }
 
+    /** An annotation's element can't be null, so blank is how it says "not given"; the descriptors hold null for it. */
     private static String blankToNull(String s) {
         return s == null || s.isBlank() ? null : s;
     }

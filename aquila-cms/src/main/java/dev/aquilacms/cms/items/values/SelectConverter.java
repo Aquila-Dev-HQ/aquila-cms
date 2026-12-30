@@ -15,6 +15,7 @@ import java.util.Set;
  */
 public class SelectConverter implements FieldConverter {
 
+    // Gives the choices (value to label) of a field whose options come from a bean.
     private final CmsOptionSources sources;
 
     public SelectConverter(CmsOptionSources sources) {
@@ -26,6 +27,7 @@ public class SelectConverter implements FieldConverter {
         return Set.of(CmsFieldType.SELECT);
     }
 
+    /** The enum constant's name, or the stored string of a field whose options come from a bean. */
     @Override
     public Object read(Object entityValue, CmsFieldDescriptor f, ReadContext ctx) {
         if (entityValue == null) {
@@ -34,6 +36,10 @@ public class SelectConverter implements FieldConverter {
         return f.optionsSource() != null ? entityValue : ((Enum<?>) entityValue).name();
     }
 
+    /**
+     * Null or a blank string clears the field. A value that is not one of the choices is refused, with a message that
+     * lists them. {@code ctx} is not used, so {@link FieldConverter#check} can pass null for it.
+     */
     @Override
     public Object write(Object requestValue, CmsFieldDescriptor f, WriteContext ctx) {
         if (requestValue == null || requestValue instanceof String s && s.isBlank()) {
@@ -60,6 +66,7 @@ public class SelectConverter implements FieldConverter {
         return read(entityValue, f, null);
     }
 
+    /** The refusal that names the allowed values. */
     private static FieldValueException mustBeOneOf(Collection<String> values) {
         return new FieldValueException("must be one of: " + String.join(", ", values));
     }

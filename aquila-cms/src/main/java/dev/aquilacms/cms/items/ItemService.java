@@ -60,6 +60,11 @@ public class ItemService {
         return store.load(t, id);
     }
 
+    /**
+     * Creates an item from a full form and inserts it with its extension rows and its "used by" references. A
+     * {@code Publishable} item gets its slug here: the requested one, or one made from the title. An unknown type is a
+     * 404; a form with errors is a 400 and nothing is saved.
+     */
     public LoadedItem create(String apiId, ItemRequest req) {
         CmsTypeDescriptor t = types.get(apiId);
         LoadedItem item = new LoadedItem(t, newInstance(t), Map.of());
@@ -76,6 +81,12 @@ public class ItemService {
         return item;
     }
 
+    /**
+     * Saves a full form over an existing item. A draft (or an item of a type without a draft stage) is changed in
+     * place and returned as the managed item. A published item's row is left alone: the edit becomes its pending
+     * revision, and what comes back is the detached {@link RevisionService#workingCopy}, the item as the editor now
+     * sees it.
+     */
     public LoadedItem update(String apiId, long id, ItemRequest req) {
         CmsTypeDescriptor t = types.get(apiId);
         LoadedItem item = store.load(t, id);
@@ -113,6 +124,7 @@ public class ItemService {
         return item;
     }
 
+    /** Takes an item out of the trash. One that is not trashed, or whose type has no trash, is returned as it is. */
     public LoadedItem restore(String apiId, long id) {
         CmsTypeDescriptor t = types.get(apiId);
         LoadedItem item = store.load(t, id);
@@ -194,6 +206,7 @@ public class ItemService {
         return store.resolveSlug(t, selfId, requested, title);
     }
 
+    /** The request's field values; a request without {@code data} counts as an empty form. */
     private static Map<String, Object> dataOf(ItemRequest req) {
         return req.data() == null ? Map.of() : req.data();
     }

@@ -14,6 +14,7 @@ import java.util.List;
  */
 public class RecordList<T> extends ArrayList<T> {
 
+    /** An unread record and its place in the whole stored list, counting the unread ones before it. */
     private record Placed(int position, RawRecord record) {
     }
 

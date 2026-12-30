@@ -9,6 +9,8 @@ import java.util.Map;
  * already looked up in the site's messages file. Every property is named with {@code @JsonProperty} so a host's global
  * Jackson naming strategy (snake_case, say) cannot rename the CMS contract.
  *
+ * @param titleFieldKey the key of the field whose value serves as an item's title
+ * @param publicApi     whether the public API serves the type
  * @param records every record class that can occur in an item, also inside other records, by record type name; empty
  *                for a type without repeater fields. By name and not nested, because a record class may contain itself.
  */

@@ -23,10 +23,13 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
  */
 public class ModuleMigrator {
 
+    /** Sorted by name, which is the order they run in. */
     private final List<ModuleMigrations> modules;
     private final Supplier<DataSource> dataSource;
 
     /**
+     * Sorts the modules by name and stops the startup if two share one.
+     *
      * @param dataSource only asked when there is a module to migrate, so a site without one needs no single
      *     {@code DataSource}
      */
@@ -44,6 +47,13 @@ public class ModuleMigrator {
         }
     }
 
+    /**
+     * Runs every module's migrations, in the order of the modules' names. Spring calls it right after creating the
+     * bean (it is the bean's {@code initMethod}). Without modules it does nothing and opens no connection.
+     *
+     * @throws AquilaStartupException if the database is neither PostgreSQL nor H2, a module has no files for it, or
+     *     a migration fails
+     */
     public void migrate() {
         if (modules.isEmpty()) {
             return;
@@ -57,6 +67,7 @@ public class ModuleMigrator {
         }
     }
 
+    /** Runs one module's migrations with a Flyway of its own; a failure is reworded to name the module. */
     private static void migrate(ModuleMigrations module, String vendor, DataSource database) {
         String location = module.location(vendor);
         String historyTable = module.historyTable(vendor);
@@ -83,7 +94,10 @@ public class ModuleMigrator {
         }
     }
 
-    /** Flyway only logs a warning when a location is missing; the module's tables would then simply not be there. */
+    /**
+     * Stops the startup unless the module has at least one {@code .sql} file for this database.
+     * Flyway only logs a warning when a location is missing; the module's tables would then simply not be there.
+     */
     private static void requireMigrationFiles(ModuleMigrations module, String vendor) {
         String location = module.location(vendor);
         // "classpath*:" searches every jar, as Flyway does; plain "classpath:" stops at the first folder it finds.
@@ -101,6 +115,10 @@ public class ModuleMigrator {
         }
     }
 
+    /**
+     * Which database this is, {@code h2} or {@code postgresql}, told from the JDBC URL of a connection. Any other
+     * database, or one that can't be reached, stops the startup.
+     */
     private String detectVendor(DataSource database) {
         String url;
         String product;
@@ -119,10 +137,12 @@ public class ModuleMigrator {
         return vendor;
     }
 
+    /** The modules' names, as an error message refers to them. */
     private String names() {
         return "ModuleMigrations " + modules.stream().map(ModuleMigrations::name).toList();
     }
 
+    /** An {@link AquilaStartupException} with a cause, which its constructor doesn't take. */
     private static AquilaStartupException failure(String message, Exception cause) {
         var failure = new AquilaStartupException(message);
         failure.initCause(cause);

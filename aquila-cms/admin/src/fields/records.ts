@@ -38,6 +38,7 @@ export function recordToRequest(
   return { ...valuesToRequest(type.fields, value, records, place), _type: value._type, _id: value._id }
 }
 
+// The kinds of field a summary can be taken from, and the length beyond which it is cut and ends in an ellipsis.
 const TEXT_LIKE: FieldType[] = ['text', 'longText', 'richText']
 const SUMMARY_LENGTH = 60
 

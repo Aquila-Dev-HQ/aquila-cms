@@ -3,10 +3,12 @@ import { useRoute, useRouter } from 'vue-router'
 import LoginForm from '../components/LoginForm.vue'
 import { useSession } from '../stores/session'
 
+// The login page. The router also sends everyone here when the CMS is switched off, and the page then says so.
 const session = useSession()
 const route = useRoute()
 const router = useRouter()
 
+// After a login: on to the page that was first asked for (the router put it in ?redirect), else to the home route.
 function done() {
   const redirect = route.query.redirect
   // Only follow paths inside the app, never an absolute URL someone put in the link.

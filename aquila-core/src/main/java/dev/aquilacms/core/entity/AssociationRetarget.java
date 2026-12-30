@@ -10,6 +10,9 @@ import java.util.stream.Collectors;
 /**
  * One association to point somewhere else: {@code field}, declared on {@code declaringClass} (an entity
  * or a mapped superclass) and typed with a replaceable base, really targets {@code target}.
+ *
+ * @param kind   which of the four association annotations the field carries
+ * @param target the active class for the base the field is typed with
  */
 public record AssociationRetarget(Class<?> declaringClass, Field field, AssociationKind kind, Class<?> target) {
 
@@ -53,6 +56,10 @@ public record AssociationRetarget(Class<?> declaringClass, Field field, Associat
         return retargets;
     }
 
+    /**
+     * The field of that name declared on the class itself (inherited ones don't count). A missing one stops the
+     * startup with a message naming the setting, since Aquila would not have written such an entry.
+     */
     private static Field field(Class<?> declaring, String name) {
         try {
             return declaring.getDeclaredField(name);

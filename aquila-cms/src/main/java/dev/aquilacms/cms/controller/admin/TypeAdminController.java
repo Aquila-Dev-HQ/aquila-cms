@@ -45,16 +45,21 @@ public class TypeAdminController {
         this.optionSources = optionSources;
     }
 
+    /** GET: every content type, sorted by its plural label. */
     @GetMapping
     public List<AdminTypeView> list() {
         return types.all().stream().map(this::view).sorted(Comparator.comparing(AdminTypeView::plural)).toList();
     }
 
+    /** GET /{apiId}: one content type; 404 for an unknown one. */
     @GetMapping("/{apiId}")
     public AdminTypeView get(@PathVariable String apiId) {
         return view(types.get(apiId));
     }
 
+    /**
+     * Describes one type: its labels, its fields, the sections of its form and the record classes its items can hold.
+     */
     private AdminTypeView view(CmsTypeDescriptor t) {
         List<FieldView> fields = t.fields().stream().map(this::field).toList();
         List<SectionView> sections = t.sections().stream()
@@ -66,6 +71,7 @@ public class TypeAdminController {
                 recordViews(t));
     }
 
+    /** Every record class that can occur in an item of the type, by record type name. */
     private Map<String, RecordView> recordViews(CmsTypeDescriptor t) {
         Map<String, RecordView> out = new LinkedHashMap<>();
         for (RecordDescriptor r : records.reachableFrom(t)) {
@@ -75,6 +81,10 @@ public class TypeAdminController {
         return out;
     }
 
+    /**
+     * One field with its labels and options. The {@code true} keeps the text length limit, which the public schema
+     * omits.
+     */
     private FieldView field(CmsFieldDescriptor f) {
         return new FieldView(f.name(), labels.fieldLabel(f), labels.fieldHelp(f), f.type().jsonName(), f.required(),
                 f.listed(), f.searchable(), f.filterable(), FieldOptions.of(f, types, labels, optionSources, true));

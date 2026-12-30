@@ -16,6 +16,17 @@ import java.util.Set;
  * @param owner      the entity or extension class the field belongs to; for a field inside a record, the record class
  * @param javaType   the field's declared Java type (for a list field, the list type; see {@code linkTarget} and
  *                   {@code field.getGenericType()} for the element)
+ * @param required   whether the field carries {@code @NotBlank}, {@code @NotNull} or {@code @NotEmpty}; read only to
+ *                   describe the form, the Validator enforces it
+ * @param maxLength  for text: the longest string the field may hold, from {@code @Size(max)} or the column's length,
+ *                   null when the CMS can't know it; for a {@code REPEATER} on an entity: how much JSON its column
+ *                   holds; otherwise null
+ * @param min        from {@code @Min} or {@code @DecimalMin}; null without either
+ * @param max        from {@code @Max} or {@code @DecimalMax}; null without either
+ * @param integer    for {@code NUMBER}: whether the Java type is a whole number ({@code Integer}, {@code Long} or
+ *                   their primitives)
+ * @param labelFallback {@code @CmsField(label)}, used when the messages file has no label; null when blank
+ * @param helpFallback  {@code @CmsField(help)}, used when the messages file has no help text; null when blank
  * @param linkTarget for {@code LINK}/{@code LINKS}: the <em>active</em> class of the target (it resolves a replaced
  *                   default to the site's class); otherwise null
  * @param enumType   for {@code SELECT} from an enum: the enum class; otherwise null

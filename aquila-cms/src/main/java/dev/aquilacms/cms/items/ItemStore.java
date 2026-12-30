@@ -93,6 +93,7 @@ public class ItemStore {
         return out;
     }
 
+    /** The rows of one extension class whose id is among {@code ids}, in one query. */
     private <E extends Model> List<E> extensionRows(Class<E> type, List<Long> ids) {
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<E> q = cb.createQuery(type);
@@ -140,6 +141,7 @@ public class ItemStore {
         return em.createQuery(q).setFlushMode(FlushModeType.COMMIT).getSingleResult() > 0;
     }
 
+    /** Inserts the extension rows that a bind created. The entity must be persisted already, as they copy its id. */
     void persistNewExtensions(LoadedItem item) {
         for (Model ext : item.extensions()) {
             if (!em.contains(ext)) { // loaded rows are already managed; only just-created ones need persist
@@ -148,6 +150,7 @@ public class ItemStore {
         }
     }
 
+    /** Makes the item's rich-text references exactly these library media, as returned by {@link ItemBinder#apply}. */
     void recordRichTextMedia(CmsTypeDescriptor t, long id, Set<Long> mediaIds) {
         Set<TargetRef> targets = new LinkedHashSet<>();
         mediaIds.forEach(m -> targets.add(new TargetRef(TargetRef.MEDIA, m)));

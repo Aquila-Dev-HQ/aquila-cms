@@ -29,6 +29,7 @@ import org.hibernate.usertype.UserTypeCreationContext;
  */
 public class RecordListType implements UserType<List<?>> {
 
+    // The X of the field's List<X>.
     private final Class<?> elementType;
     private final RecordCodec codec;
 
@@ -47,6 +48,7 @@ public class RecordListType implements UserType<List<?>> {
         this.codec = new RecordCodec(() -> RecordRegistries.knowing(elementType));
     }
 
+    /** The column holds text: the JSON. */
     @Override
     public int getSqlType() {
         return Types.VARCHAR;
@@ -58,11 +60,13 @@ public class RecordListType implements UserType<List<?>> {
         return (Class<List<?>>) (Class<?>) List.class;
     }
 
+    /** Reads the column's JSON into a {@link RecordList}; SQL null gives an empty list. */
     @Override
     public List<?> nullSafeGet(ResultSet rs, int position, WrapperOptions options) throws SQLException {
         return codec.decode(rs.getString(position), elementType);
     }
 
+    /** Writes the list as JSON, or SQL null when there is nothing to store. */
     @Override
     public void nullSafeSet(PreparedStatement st, List<?> value, int position, WrapperOptions options)
             throws SQLException {
@@ -74,21 +78,25 @@ public class RecordListType implements UserType<List<?>> {
         }
     }
 
+    /** Equal when both lists give the same JSON, so a change inside one record counts as a change of the list. */
     @Override
     public boolean equals(List<?> x, List<?> y) {
         return x == y || Objects.equals(codec.encode(x, elementType), codec.encode(y, elementType));
     }
 
+    /** The hash of the JSON, which keeps it in step with {@link #equals(List, List)}. */
     @Override
     public int hashCode(List<?> x) {
         return Objects.hashCode(codec.encode(x, elementType));
     }
 
+    /** A separate copy, made by writing the list to JSON and reading it back; it carries the unread records too. */
     @Override
     public List<?> deepCopy(List<?> value) {
         return value == null ? null : codec.decode(codec.encode(value, elementType), elementType);
     }
 
+    /** True: a list changes in place, so Hibernate has to compare it with its copy to see a change. */
     @Override
     public boolean isMutable() {
         return true;
@@ -104,6 +112,7 @@ public class RecordListType implements UserType<List<?>> {
         return json == null ? "[]" : json;
     }
 
+    /** The list again, from the JSON that {@link #disassemble} put in the cache. */
     @Override
     public List<?> assemble(Serializable cached, Object owner) {
         return codec.decode((String) cached, elementType);

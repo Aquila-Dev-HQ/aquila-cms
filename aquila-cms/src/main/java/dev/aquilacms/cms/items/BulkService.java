@@ -45,6 +45,12 @@ public class BulkService {
         this.labels = labels;
     }
 
+    /**
+     * Runs the request's action on each of its ids, in the order given; a repeated id runs once and a null one is
+     * skipped. An item that fails (invalid, in use, not found) is listed in the result with its title and reason,
+     * and the rest still run. An unknown type is a 404 and a missing or unknown action or id list a 400, before
+     * anything runs.
+     */
     public BulkResult run(String apiId, BulkRequest req) {
         CmsTypeDescriptor t = types.get(apiId);
         LongConsumer action = actionFor(apiId, req.action());
@@ -81,6 +87,7 @@ public class BulkService {
         return new BulkResult(succeeded, failed);
     }
 
+    /** The service call that the action name stands for, taking an item id; a 400 when it is missing or unknown. */
     private LongConsumer actionFor(String apiId, String action) {
         if (action == null) {
             throw new CmsValidationException(Map.of("action", "is required"));

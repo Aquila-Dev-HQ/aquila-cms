@@ -16,6 +16,7 @@ export function formFromItem(fields: FieldView[], item?: AdminItem, typeApiId?: 
   return form
 }
 
+// What counts as no value when saving: null, undefined, '' and an empty list. false and 0 are values.
 function isEmpty(v: unknown): boolean {
   return v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0)
 }
@@ -48,6 +49,7 @@ export function itemRequest(
   return { slug: slug === '' ? null : slug, data: valuesToRequest(fields, form, records, itemPlace(typeApiId)) }
 }
 
+/** A server's messages sorted for a form, which shows the two kinds in different places. */
 export interface FieldErrors {
   /** The message about each field itself, by field key. */
   byField: Record<string, string>

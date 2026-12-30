@@ -38,8 +38,10 @@ import org.springframework.web.util.UriUtils;
 @Configuration(proxyBeanMethods = false)
 public class AdminPageConfiguration implements WebMvcConfigurer {
 
+    // Where the built admin app sits in the jar, written as a Spring resource location.
     private static final String ADMIN_ROOT = "classpath:/META-INF/resources/cms/admin/";
 
+    /** Registers the two handlers for the app's files: the hashed assets, and everything else under /cms/admin/. */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         // Vite puts a content hash in each asset's file name, so a given URL never changes: cache it "forever".
@@ -74,10 +76,16 @@ public class AdminPageConfiguration implements WebMvcConfigurer {
         registry.addInterceptor(new AdminRootAndMissingFileInterceptor()).addPathPatterns("/cms/admin/**");
     }
 
+    /** Redirects /cms/admin to /cms/admin/. */
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
         // "/cms/admin" without the slash would not match the handler above, and the app's relative URLs need the slash.
         registry.addRedirectViewController("/cms/admin", "/cms/admin/");
+    }
+
+    /** The one rule for "this URL asks for a file, not a Vue route": the last path segment contains a dot. */
+    static boolean namesAFile(String path) {
+        return path.substring(path.lastIndexOf('/') + 1).contains(".");
     }
 
     /**
@@ -85,11 +93,6 @@ public class AdminPageConfiguration implements WebMvcConfigurer {
      * file does not exist AND the last path segment has no dot. So /cms/admin/entries/5 (a Vue Router route) gets the
      * app, while /cms/admin/missing.js stays a plain 404 instead of an HTML page pretending to be JavaScript.
      */
-    /** The one rule for "this URL asks for a file, not a Vue route": the last path segment contains a dot. */
-    static boolean namesAFile(String path) {
-        return path.substring(path.lastIndexOf('/') + 1).contains(".");
-    }
-
     static final class SpaFallbackResolver extends PathResourceResolver {
         @Override
         protected Resource getResource(String resourcePath, Resource location) throws IOException {
@@ -107,6 +110,7 @@ public class AdminPageConfiguration implements WebMvcConfigurer {
 
     /** Serves index.html for /cms/admin/, and 404 for a request naming a file (last segment has a dot) not in the jar. */
     static final class AdminRootAndMissingFileInterceptor implements HandlerInterceptor {
+        /** Returns false when it has written the response itself, which tells Spring not to call the handler. */
         @Override
         public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
                 throws IOException {
@@ -119,6 +123,7 @@ public class AdminPageConfiguration implements WebMvcConfigurer {
                 var index = new ClassPathResource(ADMIN_ROOT.substring("classpath:/".length()) + "index.html");
                 response.setContentType("text/html;charset=UTF-8");
                 response.setHeader("Cache-Control", CacheControl.noCache().getHeaderValue());
+                // HEAD gets the same headers and no body.
                 if (HttpMethod.GET.matches(request.getMethod())) {
                     try (var in = index.getInputStream()) {
                         in.transferTo(response.getOutputStream());

@@ -42,6 +42,10 @@ public final class AssociationPlanner {
     }
 
     /**
+     * The associations that must be retargeted, found by reading the fields of the classes Hibernate will map.
+     * Throws {@link AquilaStartupException} for one that points at a replaceable base but can't be retargeted, or
+     * at a class Hibernate could not point at (a replaced default, say).
+     *
      * @param candidates the scanned entities, mapped superclasses and embeddables
      * @param resolution which defaults are replaced and which class is active per base
      * @return ordered by declaring class name, then field name
@@ -199,6 +203,11 @@ public final class AssociationPlanner {
         return field.getGenericType() instanceof TypeVariable<?> ? Optional.empty() : Optional.of(field.getType());
     }
 
+    /**
+     * Whether the class itself declares an association typed with a replaceable base and without a
+     * {@code targetEntity}. A collection whose element type can't be read is refused when it sits next to one,
+     * on an entity or mapped superclass.
+     */
     private static boolean holdsBaseTypedField(Class<?> c, Set<Class<?>> bases) {
         return Arrays.stream(c.getDeclaredFields()).anyMatch(f -> AssociationKind.of(f)
                 .filter(kind -> explicitTarget(kind.annotationOn(f)) == void.class)
@@ -225,10 +234,15 @@ public final class AssociationPlanner {
         };
     }
 
+    /** The annotation's {@code targetEntity}; {@code void.class}, its default, when the developer set none. */
     private static Class<?> explicitTarget(Annotation association) {
         return (Class<?>) value(association, "targetEntity");
     }
 
+    /**
+     * Stops the startup if the annotation sets an attribute that is not in {@code known} to something other than
+     * its default: the generated XML would not carry it over.
+     */
     private static void checkAttributes(String name, Annotation association, Set<String> known) {
         for (Method attribute : association.annotationType().getDeclaredMethods()) {
             // deepEquals because `cascade` is an array, which equals() would compare by identity.

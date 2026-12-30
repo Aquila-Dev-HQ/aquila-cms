@@ -50,11 +50,17 @@ import org.springframework.orm.jpa.SharedEntityManagerCreator;
  */
 public class EntityRegistry {
 
+    /** Used only by {@link #extensionOf}; null in a test that never looks an extension up. */
     private final EntityManager em;
+    /** Every managed entity class, {@link Model} or not. */
     private final Set<Class<?>> allEntities = new LinkedHashSet<>();
+    /** The managed entities that extend {@link Model} and are not extensions, by class name. */
     private final Set<Class<? extends Model>> modelEntities = new LinkedHashSet<>();
+    /** The managed entities annotated {@link Extends}, by class name. */
     private final Set<Class<?>> extensionClasses = new LinkedHashSet<>();
+    /** Each replaceable base mapped to its active class: the default, or the site entity that replaced it. */
     private final Map<Class<?>, Class<?>> activeByBase = new LinkedHashMap<>();
+    /** The validated extensions of each (active) target class, by {@code order} then class name. */
     private final Map<Class<?>, List<ExtensionInfo>> extensionsByTarget = new LinkedHashMap<>();
 
     /** Reads the managed entities from Hibernate's metamodel (its list of mapped classes). */
@@ -68,15 +74,19 @@ public class EntityRegistry {
     }
 
     /**
-     * @param resolution which class is active for each replaceable base, as decided before Hibernate started
-     *                   (see {@code RetargetPlan}), or null when nobody decided
-     * @param retargets  the associations Hibernate was told to point at an active class
+     * Builds the registry from Hibernate's metamodel and checks every rule in the class comment, then checks that
+     * Hibernate really pointed each planned association at its active class. A broken rule throws
+     * {@link AquilaStartupException}.
      *
      * <p>Why the resolution is needed: when a site replaces a default, the startup filter removes the default from
      * what Hibernate sees. The metamodel then holds only the replacement, so from the metamodel alone
      * nobody can tell that the abstract base is replaceable, and {@code activeClass(AbstractGadget)}
      * or an {@code @Extends} naming the removed default could not be understood. The plan still
      * remembers, so we merge its answer with what we can work out from the metamodel.
+     *
+     * @param resolution which class is active for each replaceable base, as decided before Hibernate started
+     *                   (see {@code RetargetPlan}), or null when nobody decided
+     * @param retargets  the associations Hibernate was told to point at an active class
      */
     public EntityRegistry(EntityManagerFactory emf, DefaultEntityResolver.Resolution resolution,
                           List<AssociationRetarget> retargets) {
@@ -112,6 +122,7 @@ public class EntityRegistry {
         return registry;
     }
 
+    /** The Java class of every entity in Hibernate's metamodel. */
     private static List<Class<?>> entityClasses(EntityManagerFactory emf) {
         List<Class<?>> classes = new ArrayList<>();
         for (EntityType<?> type : emf.getMetamodel().getEntities()) {
@@ -133,6 +144,14 @@ public class EntityRegistry {
         return null;
     }
 
+    /**
+     * Does the work for the public constructors and the test builders: refuses an entity that should have been left
+     * out but is still managed, settles the active class of each base, sorts the entities into models and
+     * extensions, and validates each extension (see {@link #register}).
+     *
+     * @param resolution the answer decided before Hibernate started, or null; where the metamodel also gives an
+     *                   answer for a base, the metamodel's is used
+     */
     private EntityRegistry(Collection<Class<?>> entityClasses, DefaultEntityResolver.Resolution resolution,
                            List<AssociationRetarget> retargets, EntityManager em) {
         this.em = em;
@@ -213,6 +232,13 @@ public class EntityRegistry {
         }
     }
 
+    /**
+     * Checks one {@code @Extends} class against the rules in the class comment and files it under its target, the
+     * active class when it names a replaceable base. Throws {@link AquilaStartupException} naming the broken rule.
+     *
+     * @param retargeted each planned field mapped to the active class it is pointed at
+     * @param resolution the answer decided before Hibernate started, or null
+     */
     private void register(Class<?> ext, Map<Field, Class<?>> retargeted, DefaultEntityResolver.Resolution resolution) {
         if (!Model.class.isAssignableFrom(ext)) {
             throw new AquilaStartupException("@Extends class " + ext.getName() + " must extend "
@@ -294,6 +320,8 @@ public class EntityRegistry {
     /**
      * The class to instantiate or query: a managed entity gives itself, a replaceable base gives the
      * default or the site's replacement. Module code uses this instead of naming a default class.
+     *
+     * @throws IllegalArgumentException if the class is neither a managed {@link Model} entity nor a replaceable base
      */
     public Class<? extends Model> activeClass(Class<? extends Model> baseOrEntity) {
         Class<?> active = activeByBase.get(baseOrEntity);
@@ -313,6 +341,7 @@ public class EntityRegistry {
         return List.copyOf(extensionsByTarget.getOrDefault(key, List.of()));
     }
 
+    /** Whether the class is a managed entity annotated {@link Extends}. */
     public boolean isExtension(Class<?> c) {
         return extensionClasses.contains(c);
     }
@@ -321,6 +350,8 @@ public class EntityRegistry {
      * The extension row of an entity, or empty when none was saved yet. Because the extension shares
      * the target's id, it is a plain primary-key lookup. Call it inside a transaction: the row is
      * looked up now, unless this transaction has already loaded it.
+     *
+     * @throws IllegalArgumentException if {@code extensionClass} is not a managed {@code @Extends} entity
      */
     public <E extends Model> Optional<E> extensionOf(Model entity, Class<E> extensionClass) {
         if (!extensionClasses.contains(extensionClass)) {

@@ -5,13 +5,17 @@ import { ApiError } from '../api/client'
 // A Pinia store is like a Vue-side singleton service: shared reactive state plus the actions that change it.
 export const useSession = defineStore('session', {
   state: () => ({
+    /** The site's name from /config, for the headings. Empty until the config has arrived. */
     siteName: '',
     /** The modules' admin bundle files, from /config (see plugins.ts). */
     plugins: [] as string[],
+    /** The logged-in user's name; null when nobody is logged in. */
     username: null as string | null,
     /** True when the server answered 404 for /config: the CMS is switched off on this site. */
     disabled: false,
+    /** /config has been answered, also when the answer was "switched off". */
     configLoaded: false,
+    /** init() has run, so `username` can be trusted. The router waits for this before its first navigation. */
     initialised: false,
   }),
   actions: {
@@ -43,9 +47,11 @@ export const useSession = defineStore('session', {
       }
       this.initialised = true
     },
+    /** Logs in. A wrong username or password rejects with an ApiError of status 401 and changes nothing here. */
     async login(username: string, password: string) {
       this.username = (await endpoints.login(username, password)).username
     },
+    /** Logs out on the server and forgets the user here, also when the request fails (the error is still thrown). */
     async logout() {
       // An expired session answers 401; we are logged out either way.
       try {

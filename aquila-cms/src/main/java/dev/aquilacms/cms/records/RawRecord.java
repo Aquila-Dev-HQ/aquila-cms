@@ -26,6 +26,7 @@ public record RawRecord(String type, String id, String reason, Map<String, Objec
     private static final String REASON = "_reason";
     private static final Set<String> NOT_CONTENT = Set.of(RecordCodec.REFS, UNKNOWN, REASON);
 
+    /** Keeps its own unmodifiable copy of {@code raw}, in the stored order of the keys. */
     public RawRecord {
         // Not Map.copyOf, which refuses null values and loses the order of the keys.
         raw = Collections.unmodifiableMap(new LinkedHashMap<>(raw));
@@ -63,6 +64,7 @@ public record RawRecord(String type, String id, String reason, Map<String, Objec
         return same(content(raw), content(sent));
     }
 
+    /** A copy without {@code _refs}, {@code _unknown} and {@code _reason}, also in the records inside this one. */
     private static Map<String, Object> content(Map<?, ?> record) {
         Map<String, Object> out = new LinkedHashMap<>();
         record.forEach((key, value) -> {
@@ -86,6 +88,7 @@ public record RawRecord(String type, String id, String reason, Map<String, Objec
         return value;
     }
 
+    /** Whether two JSON-shaped values are equal: maps by key, lists by position, numbers as doubles. */
     private static boolean same(Object a, Object b) {
         if (a instanceof Map<?, ?> x && b instanceof Map<?, ?> y) {
             return x.keySet().equals(y.keySet()) && x.keySet().stream().allMatch(k -> same(x.get(k), y.get(k)));

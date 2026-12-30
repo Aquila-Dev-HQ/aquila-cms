@@ -10,8 +10,10 @@ const emit = defineEmits<{ 'update:modelValue': [value: AdminMediaView[]] }>()
 const { pick } = useMediaPicker()
 
 const items = computed(() => (Array.isArray(props.modelValue) ? (props.modelValue as AdminMediaView[]) : []))
+// The position of the thumbnail that is being dragged; null when none is.
 const dragFrom = ref<number | null>(null)
 
+// Opens the shared media picker and adds what was picked to the end, without the items the list already has.
 async function choose() {
   const picked = await pick({ multiple: true })
   if (picked) emit('update:modelValue', [...items.value, ...picked.filter((p) => !items.value.some((i) => i.id === p.id))])
@@ -19,6 +21,7 @@ async function choose() {
 function remove(index: number) {
   emit('update:modelValue', items.value.filter((_, i) => i !== index))
 }
+// Moves the dragged thumbnail to the position of the one it was dropped on.
 function drop(to: number) {
   const from = dragFrom.value
   dragFrom.value = null

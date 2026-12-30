@@ -8,5 +8,6 @@ package dev.aquilacms.cms.content;
  */
 public interface Publishable {
 
+    /** The embedded {@link Publication} that holds this item's slug, status and published date. */
     Publication getPublication();
 }

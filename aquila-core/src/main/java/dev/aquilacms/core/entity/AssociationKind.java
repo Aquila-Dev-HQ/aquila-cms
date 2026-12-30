@@ -42,6 +42,7 @@ public enum AssociationKind {
         return f.getAnnotation(annotationType);
     }
 
+    /** The names of the annotation's attributes that Aquila knows how to carry over (see the class comment). */
     public Set<String> knownAttributes() {
         return knownAttributes;
     }

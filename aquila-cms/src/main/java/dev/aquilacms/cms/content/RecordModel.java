@@ -13,12 +13,14 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public abstract class RecordModel {
 
+    // A record id is 12 random characters out of these 36.
     private static final String ID_CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
     private static final int ID_LENGTH = 12;
 
     private String recordId;
     private Map<String, Object> storedRefs;
 
+    /** Gives a new record its id. A record read from the database has it replaced by the stored one. */
     protected RecordModel() {
         this.recordId = newId();
     }
@@ -48,6 +50,7 @@ public abstract class RecordModel {
         this.storedRefs = storedRefs;
     }
 
+    /** A random id of {@code ID_LENGTH} lower-case letters and digits. */
     private static String newId() {
         StringBuilder id = new StringBuilder(ID_LENGTH);
         for (int i = 0; i < ID_LENGTH; i++) {

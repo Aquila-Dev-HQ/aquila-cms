@@ -23,7 +23,12 @@ public final class RecordFieldCheck {
     private RecordFieldCheck() {
     }
 
-    /** @param classNames the classes Hibernate is about to map: entities and mapped superclasses */
+    /**
+     * Looks at the fields each of these classes declares, and stops startup with an {@link AquilaStartupException} at
+     * the first of the two mistakes.
+     *
+     * @param classNames the classes Hibernate is about to map: entities and mapped superclasses
+     */
     public static void check(Collection<String> classNames, ClassLoader loader) {
         for (String name : classNames) {
             Class<?> mapped;

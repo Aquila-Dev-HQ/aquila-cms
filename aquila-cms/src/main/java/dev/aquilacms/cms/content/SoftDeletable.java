@@ -8,8 +8,13 @@ import org.springframework.data.jpa.domain.Specification;
  */
 public interface SoftDeletable {
 
+    /**
+     * The embedded {@link SoftDeletion}. May be {@code null} on a loaded entity that is not in the trash (see
+     * {@link #isTrashed()}), so ask that method rather than reading {@code deletedAt} through here.
+     */
     SoftDeletion getSoftDeletion();
 
+    /** Whether the item is in the trash. Safe when the embedded object is {@code null}. */
     default boolean isTrashed() {
         // Hibernate leaves an embedded object null when all its columns are null, whatever the field initialiser says.
         SoftDeletion d = getSoftDeletion();

@@ -26,6 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/cms/api/admin/media")
 public class MediaAdminController {
 
+    /** The JSON body of an alt text change. */
     public record AltTextRequest(@JsonProperty("altText") String altText) {}
 
     private final MediaService service;
@@ -36,6 +37,7 @@ public class MediaAdminController {
         this.props = props;
     }
 
+    /** GET: every file in the library, newest first. */
     @GetMapping
     public List<AdminMediaView> list() {
         return service.list().stream().map(this::view).toList();
@@ -43,6 +45,10 @@ public class MediaAdminController {
 
     // Spring binds a multipart form field named "file" to a MultipartFile, its wrapper for one upload; altText is
     // an ordinary form field. required = false so a missing file reaches the service and becomes a clean 400.
+    /**
+     * POST: stores one uploaded file and answers 201 with it. 400 when the file is missing or of an unsupported type,
+     * 413 when it is above the upload limit.
+     */
     @PostMapping(consumes = "multipart/form-data")
     @ResponseStatus(HttpStatus.CREATED)
     public AdminMediaView upload(@RequestParam(name = "file", required = false) MultipartFile file,
@@ -50,22 +56,26 @@ public class MediaAdminController {
         return view(service.upload(file, altText));
     }
 
+    /** PUT /{id}: changes the file's alt text. */
     @PutMapping("/{id}")
     public AdminMediaView updateAltText(@PathVariable long id, @RequestBody AltTextRequest body) {
         return view(service.updateAltText(id, body.altText()));
     }
 
+    /** GET /{id}/usage: every place that uses the file. */
     @GetMapping("/{id}/usage")
     public List<MediaUsage> usage(@PathVariable long id) {
         return service.usage(id);
     }
 
+    /** DELETE /{id}: deletes the file. Answers 204, or 409 while anything still uses it. */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable long id) {
         service.delete(id);
     }
 
+    /** The asset as the admin API shows it, with its public URL worked out. */
     private AdminMediaView view(MediaAsset a) {
         return new AdminMediaView(a.getId(), MediaUrls.url(props.publicBaseUrl(), a.getId(), a.getFilename()),
                 a.getAltText(), a.getWidth(), a.getHeight(), a.getMimeType(), a.getFilename(), a.getSizeBytes());

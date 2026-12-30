@@ -21,6 +21,7 @@ public class TextConverter implements FieldConverter {
         return entityValue;
     }
 
+    /** The string as it was sent (not trimmed), or null when it is blank. The length is checked before that. */
     @Override
     public Object write(Object requestValue, CmsFieldDescriptor f, WriteContext ctx) {
         if (requestValue == null) {

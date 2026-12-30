@@ -21,6 +21,8 @@ import java.util.Set;
 public final class DefaultEntityResolver {
 
     /**
+     * The decision: which classes Hibernate must not be given, and which class is active for each base.
+     *
      * @param excluded     defaults that a site entity replaced; Hibernate must never see them
      * @param activeByBase each default's direct superclass mapped to the class that wins (the default
      *                     itself when kept, the replacement otherwise)
@@ -50,6 +52,14 @@ public final class DefaultEntityResolver {
     private DefaultEntityResolver() {
     }
 
+    /**
+     * Applies Aquila's rules to a set of classes: a default with no other concrete entity directly under its base
+     * stays active, and one with exactly one such entity is replaced by it. Mapped superclasses and embeddables
+     * among the classes never count as replacements.
+     *
+     * @throws AquilaStartupException for a badly declared default, two defaults sharing one base, or several
+     *     entities replacing one default
+     */
     public static Resolution resolve(Collection<Class<?>> entityClasses) {
         Set<Class<?>> excluded = new LinkedHashSet<>();
         Map<Class<?>, Class<?>> activeByBase = new LinkedHashMap<>();
@@ -102,6 +112,7 @@ public final class DefaultEntityResolver {
                 && Modifier.isAbstract(base.getModifiers());
     }
 
+    /** Stops the startup for a {@code @DefaultEntity} that is not declared as the rules require. */
     private static void validate(Class<?> c) {
         if (!isValidDefault(c)) {
             throw new AquilaStartupException("@DefaultEntity " + c.getName()
@@ -109,6 +120,7 @@ public final class DefaultEntityResolver {
         }
     }
 
+    /** The class names as a bracketed list, for an error message. */
     private static String names(List<Class<?>> classes) {
         return classes.stream().map(Class::getName).toList().toString();
     }

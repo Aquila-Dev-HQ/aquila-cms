@@ -30,11 +30,13 @@ public class CmsLabels {
         this.messages = messages;
     }
 
+    /** The type's name in the singular, as in "Blog post". */
     public String typeName(CmsTypeDescriptor t) {
         String simple = t.entityClass().getSimpleName();
         return lookup(simple, t.nameFallback(), readable(simple));
     }
 
+    /** The type's name in the plural; without a key or an annotation value, the singular with an "s". */
     public String typePlural(CmsTypeDescriptor t) {
         return lookup(t.entityClass().getSimpleName() + ".plural", t.pluralFallback(), typeName(t) + "s");
     }
@@ -44,6 +46,7 @@ public class CmsLabels {
         return lookup(t.entityClass().getSimpleName() + ".description", null, null);
     }
 
+    /** A field's label, keyed by the class the descriptor names as its owner (see the class comment). */
     public String fieldLabel(CmsFieldDescriptor f) {
         return lookup(f.owner().getSimpleName() + "." + f.name(), f.labelFallback(), readable(f.name()));
     }
@@ -53,6 +56,7 @@ public class CmsLabels {
         return lookup(f.owner().getSimpleName() + "." + f.name() + ".help", f.helpFallback(), null);
     }
 
+    /** The label of an enum constant, as a select shows it. */
     public String enumLabel(Enum<?> e) {
         // getDeclaringClass, not getClass: a constant with a body is an anonymous subclass with no simple name.
         return lookup(e.getDeclaringClass().getSimpleName() + "." + e.name(), null, readable(e.name()));
@@ -89,6 +93,10 @@ public class CmsLabels {
         return words.isEmpty() ? words : Character.toUpperCase(words.charAt(0)) + words.substring(1);
     }
 
+    /**
+     * The first of: the messages file's text for the key, the annotation value, {@code last}. A blank text counts as
+     * none. Null only when {@code last} is.
+     */
     private String lookup(String key, String annotationValue, String last) {
         // Passing a null default makes getMessage return null for a missing key instead of throwing
         // NoSuchMessageException (the overload without a default would throw).

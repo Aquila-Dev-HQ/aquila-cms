@@ -35,6 +35,7 @@ public final class LoadedItem {
         return entity;
     }
 
+    /** The item's row of that extension class; empty when it has none (an extension row is only made when needed). */
     public Optional<Model> extension(Class<? extends Model> extensionClass) {
         return Optional.ofNullable(extensions.get(extensionClass));
     }
@@ -64,6 +65,7 @@ public final class LoadedItem {
         }
     }
 
+    /** The extension rows the item has, including any made by {@link #extensionOrCreate} that are not saved yet. */
     public Collection<Model> extensions() {
         return extensions.values();
     }

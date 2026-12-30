@@ -16,6 +16,7 @@ public class TypeController {
         this.service = service;
     }
 
+    /** The type's schema; 404 for a type that is unknown or that the public API does not serve. */
     @GetMapping("/cms/api/types/{apiId}")
     public PublicType get(@PathVariable String apiId) {
         return service.type(apiId);

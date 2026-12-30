@@ -19,11 +19,13 @@ public class DateTimeConverter implements FieldConverter {
         return Set.of(CmsFieldType.DATE_TIME);
     }
 
+    /** The moment in UTC as {@code Instant.toString()} writes it, ending in {@code Z}. */
     @Override
     public Object read(Object entityValue, CmsFieldDescriptor f, ReadContext ctx) {
         return entityValue == null ? null : entityValue.toString();
     }
 
+    /** Null or a blank string clears the field; anything but a date-time string with an offset is refused. */
     @Override
     public Object write(Object requestValue, CmsFieldDescriptor f, WriteContext ctx) {
         if (requestValue == null || requestValue instanceof String s && s.isBlank()) {

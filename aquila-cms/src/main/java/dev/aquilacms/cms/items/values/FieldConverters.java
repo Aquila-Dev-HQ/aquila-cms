@@ -19,6 +19,11 @@ public class FieldConverters {
 
     private final Map<CmsFieldType, FieldConverter> byType = new EnumMap<>(CmsFieldType.class);
 
+    /**
+     * Settles which converter serves each field type, by the rule above.
+     *
+     * @throws AquilaStartupException when two converters from outside the CMS claim one type, or two of its own do
+     */
     public FieldConverters(List<FieldConverter> converters) {
         Map<CmsFieldType, List<FieldConverter>> claims = new EnumMap<>(CmsFieldType.class);
         for (FieldConverter c : converters) {
@@ -39,6 +44,7 @@ public class FieldConverters {
         });
     }
 
+    /** The converter for the type. Throws {@code IllegalArgumentException} when no bean claims it. */
     public FieldConverter get(CmsFieldType type) {
         FieldConverter c = byType.get(type);
         if (c == null) {

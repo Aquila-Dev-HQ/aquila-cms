@@ -1,6 +1,8 @@
 /** Any failed request: an HTTP error (status 4xx/5xx) or a network failure (status 0). */
 export class CmsError extends Error {
+  /** The HTTP status, or 0 when no usable response arrived. */
   readonly status: number
+  /** The server's explanation when it sent one, else the status text. The same as `message`. */
   readonly detail: string
   /** Field-level problems from a 400 response, when the server sent them. */
   readonly errors?: Record<string, string>

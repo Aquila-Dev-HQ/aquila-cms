@@ -52,6 +52,7 @@ public class RevisionService {
     // The CMS's own mapper, private like the old JsonMapConverter's: the host's mapper may use another naming
     // strategy or modules, and the stored JSON must not depend on them. It is not exposed as a bean either.
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
+    // Tells Jackson the generic type to read a revision's JSON into; a LinkedHashMap keeps the keys in stored order.
     private static final TypeReference<LinkedHashMap<String, Object>> MAP = new TypeReference<>() {};
 
     private final CmsTypeRegistry types;
@@ -159,6 +160,13 @@ public class RevisionService {
         return live;
     }
 
+    /**
+     * Makes an item live: applies its pending edit, if any, to its row, or publishes a draft. Either way the item is
+     * validated in full first and its slug checked again; a failure is a 400 and nothing changes. The first publish
+     * sets {@code publishedAt}. Listeners of {@link ItemPublished} are then called, inside this transaction. An
+     * item that is already published and has no pending edit is returned as it is, with no event. A type that is not
+     * {@code Publishable} is a 409.
+     */
     public LoadedItem publish(String apiId, long id) {
         CmsTypeDescriptor t = publishable(apiId);
         LoadedItem item = store.load(t, id);
@@ -180,6 +188,11 @@ public class RevisionService {
         return item;
     }
 
+    /**
+     * Takes an item offline: it becomes a draft again, with its pending edit, if any, applied to its row (a draft is
+     * edited in place, so it can't keep one). {@code publishedAt} is kept. A type that is not {@code Publishable} is a
+     * 409.
+     */
     public LoadedItem unpublish(String apiId, long id) {
         CmsTypeDescriptor t = publishable(apiId);
         LoadedItem item = store.load(t, id);
@@ -193,6 +206,10 @@ public class RevisionService {
         return item;
     }
 
+    /**
+     * Throws away the item's pending edit and the references it held, and returns the live item, which was never
+     * touched. A 409 when there is no pending edit or the type is not {@code Publishable}.
+     */
     public LoadedItem discard(String apiId, long id) {
         CmsTypeDescriptor t = publishable(apiId);
         LoadedItem item = store.load(t, id);
@@ -322,6 +339,7 @@ public class RevisionService {
         }
     }
 
+    /** The type, which must have a draft stage: a 404 when it is unknown, a 409 when it is not {@code Publishable}. */
     private CmsTypeDescriptor publishable(String apiId) {
         CmsTypeDescriptor t = types.get(apiId);
         if (!t.publishable()) {
@@ -330,10 +348,12 @@ public class RevisionService {
         return t;
     }
 
+    /** The item's pending revision row, if it has one. */
     private Optional<CmsRevision> find(CmsTypeDescriptor t, long id) {
         return revisions.findByEntityTypeAndEntityIdAndState(t.apiId(), id, RevisionState.PENDING);
     }
 
+    /** The shape a revision is stored in: {@code {"slug": ..., "data": {...}}}, the slug null when unchanged. */
     private static Map<String, Object> entryOf(String slug, Map<String, Object> data) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("slug", slug);
@@ -341,6 +361,7 @@ public class RevisionService {
         return out;
     }
 
+    /** The stored JSON back as a request; the reverse of {@link #entryOf}. Data that is not a map reads as empty. */
     private ItemRequest parse(CmsRevision rev) {
         Map<String, Object> json = MAPPER.readValue(rev.getDataJson(), MAP);
         Object slug = json.get("slug");
@@ -350,6 +371,7 @@ public class RevisionService {
         return new ItemRequest(slug instanceof String s ? s : null, map);
     }
 
+    /** Loads every collection-typed field (tags, links, lists of records) that is still lazy, ahead of a detach. */
     private void initializeCollections(LoadedItem item) {
         for (CmsFieldDescriptor f : item.type().fields()) {
             if (Collection.class.isAssignableFrom(f.javaType())) {
@@ -358,6 +380,7 @@ public class RevisionService {
         }
     }
 
+    /** The field's value, from the entity or the extension that declares it; null when that extension has no row. */
     private static Object get(LoadedItem item, CmsFieldDescriptor f) {
         Model owner = item.entity();
         if (!f.owner().isInstance(owner)) {

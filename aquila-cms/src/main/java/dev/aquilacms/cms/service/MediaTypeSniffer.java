@@ -14,6 +14,10 @@ public final class MediaTypeSniffer {
 
     private MediaTypeSniffer() {}
 
+    /**
+     * The MIME type of a JPEG, PNG, GIF, WebP, PDF or SVG file, recognised by its signature ("magic bytes"); empty for
+     * anything else, which the CMS then refuses. {@code head} may be the whole file: only its start is read.
+     */
     public static Optional<String> sniff(byte[] head) {
         if (startsWith(head, 0xFF, 0xD8, 0xFF)) {
             return Optional.of("image/jpeg");
@@ -37,6 +41,10 @@ public final class MediaTypeSniffer {
         return Optional.empty();
     }
 
+    /**
+     * Whether the first 1024 bytes, read as UTF-8, begin with an {@code <svg} root element after an optional byte
+     * order mark and preamble. SVG is text, so it has no magic bytes to compare.
+     */
     private static boolean isSvg(byte[] head) {
         int n = Math.min(head.length, 1024);
         String text = new String(head, 0, n, StandardCharsets.UTF_8);
@@ -44,10 +52,12 @@ public final class MediaTypeSniffer {
             text = text.substring(1);
         }
         Matcher m = SVG_PREAMBLE.matcher(text);
+        // Every part of the pattern is optional, so find() always matches (possibly nothing) and end() is safe to call.
         m.find();
         return text.startsWith("<svg", m.end());
     }
 
+    /** Whether {@code head} begins with the given bytes. They are ints because a Java byte is signed (0xFF is -1). */
     private static boolean startsWith(byte[] head, int... magic) {
         if (head.length < magic.length) {
             return false;

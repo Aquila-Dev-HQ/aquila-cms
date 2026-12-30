@@ -18,6 +18,10 @@ public record AdminPlugin(String name) {
 
     private static final Pattern VALID_NAME = Pattern.compile("[a-z0-9-]+");
 
+    /**
+     * Refuses a name that could not be a folder and a URL segment; the {@link AquilaStartupException} stops the
+     * startup.
+     */
     public AdminPlugin {
         if (name == null || !VALID_NAME.matcher(name).matches()) {
             throw new AquilaStartupException("AdminPlugin has the name \"" + name

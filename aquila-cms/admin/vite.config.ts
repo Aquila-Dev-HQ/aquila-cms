@@ -19,6 +19,7 @@ export default defineConfig({
       '/cms/media': 'http://localhost:8080',
     },
   },
+  // The component tests run in jsdom, a DOM without a browser.
   test: {
     environment: 'jsdom',
   },

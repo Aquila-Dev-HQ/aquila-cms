@@ -9,6 +9,8 @@ import { useUnsavedGuard } from '../entries/useUnsavedGuard'
 import EntryForm from '../fields/EntryForm.vue'
 import { formFromItem, itemRequest, splitErrors } from '../fields/form'
 
+// The edit page of one item, and of a new one (the route then has no id): the form, and a side panel with the slug,
+// the status and the buttons that publish, unpublish, discard, trash, restore and delete.
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
@@ -19,6 +21,7 @@ const form = ref<Record<string, unknown>>({})
 const slug = ref('')
 const loadError = ref('')
 const busy = ref(false)
+// The messages of the last refused save: about a field, about something inside a field's value, and about no field.
 const fieldErrors = ref<Record<string, string>>({})
 const nestedErrors = ref<Record<string, Record<string, string>>>({})
 const generalErrors = ref<string[]>([])
@@ -46,6 +49,8 @@ const trashed = computed(() => entry.value?.trashed ?? false)
 const statusLabel = computed(() => (type.value?.publishable && !entry.value ? 'Draft' : actions.value.statusLabel))
 const formatDate = (iso: string) => new Date(iso).toLocaleString()
 
+// Shows an item, or an empty form for null: fills the form and the slug, takes that as the saved state, and drops
+// the messages of an earlier save.
 function fill(e: AdminItem | null) {
   entry.value = e
   form.value = formFromItem(fields.value, e ?? undefined, type.value?.apiId)
@@ -56,6 +61,7 @@ function fill(e: AdminItem | null) {
   generalErrors.value = []
 }
 
+// Fetches the type and, on the route of an existing item, the item. Runs again when the route's type or id changes.
 async function load() {
   loadError.value = ''
   try {
@@ -68,6 +74,7 @@ async function load() {
 }
 watch(() => [route.params.id, route.params.apiId], load, { immediate: true })
 
+// Reports a failed action in a toast. The messages of a 400 are also put beside the fields they are about.
 function failed(e: unknown, fallback: string) {
   if (e instanceof ApiError && e.status === 400) {
     const split = splitErrors(fields.value, e)
@@ -92,6 +99,7 @@ async function run(fn: () => Promise<void>, errorText: string) {
   }
 }
 
+// Save: updates the item in place, or creates it and goes on to its own edit page.
 const saveDraft = () =>
   run(async () => {
     const body = itemRequest(fields.value, form.value, slug.value, type.value!.records, type.value!.apiId)
@@ -125,6 +133,7 @@ const restore = () =>
     toast.add({ title: 'Restored', color: 'success' })
   }, 'Could not restore')
 
+// The actions that ask first. `confirming` names the one whose dialog is open; null closes the dialog.
 type Confirm = 'discard' | 'trash' | 'delete' | 'deletePermanently'
 const confirming = ref<Confirm | null>(null)
 const confirmOpen = computed({ get: () => confirming.value !== null, set: (v) => { if (!v) confirming.value = null } })
@@ -135,6 +144,7 @@ const dialogs: Record<Confirm, { title: string; description: string; button: str
   deletePermanently: { title: 'Delete this entry permanently?', description: 'The entry is removed for good.', button: 'Delete permanently' },
 }
 
+// The dialog's confirm button: closes it and runs the action it asked about.
 async function confirmed() {
   const what = confirming.value
   confirming.value = null

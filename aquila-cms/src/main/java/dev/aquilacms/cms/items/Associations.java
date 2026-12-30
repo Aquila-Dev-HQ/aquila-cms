@@ -127,6 +127,7 @@ final class Associations {
         return PropertyAccessorFactory.forBeanPropertyAccess(holder).getPropertyValue(attr.getName());
     }
 
+    /** The write side of {@link #get}: through the Java field when the mapping is on a field, else the setter. */
     private static void set(Object holder, Attribute<?, ?> attr, Object value) {
         if (attr.getJavaMember() instanceof Field f) {
             try {

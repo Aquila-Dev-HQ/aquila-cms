@@ -49,6 +49,10 @@ public final class EntityCandidates {
         return new EntityCandidates(() -> List.copyOf(classes));
     }
 
+    /**
+     * The scanned classes, as an unmodifiable list. The first call runs the scan, so it is the one that can throw
+     * {@link AquilaStartupException} (for a class that can't be loaded).
+     */
     public List<Class<?>> classes() {
         return classes.get();
     }
@@ -58,6 +62,10 @@ public final class EntityCandidates {
         return resolution.get();
     }
 
+    /**
+     * Runs the scan and loads each class it names, with the bean factory's class loader when it has one. A class
+     * that can't be loaded stops the startup.
+     */
     private static List<Class<?>> scanNow(BeanFactory beanFactory, ResourceLoader resourceLoader) {
         List<String> packages = DefaultEntityFilter.entityPackages(beanFactory);
         ClassLoader loader = beanFactory instanceof ConfigurableBeanFactory cbf

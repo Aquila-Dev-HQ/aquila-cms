@@ -8,6 +8,7 @@ defineProps<FieldEditorProps>()
 const emit = defineEmits<{ 'update:modelValue': [value: AdminMediaView | null] }>()
 const { pick } = useMediaPicker()
 
+// Opens the shared media picker for one item. Cancelling leaves the value as it is.
 async function choose() {
   const picked = await pick({ multiple: false })
   if (picked && picked[0]) emit('update:modelValue', picked[0])

@@ -97,6 +97,10 @@ public class PublicItemService {
         return entry(item);
     }
 
+    /**
+     * The type's public schema: its name and description, its fields and the record classes that its lists of records
+     * can hold. A 404 for a type the public API doesn't serve.
+     */
     public PublicType type(String apiId) {
         CmsTypeDescriptor t = publicType(apiId);
         // Only the fields the public API shows (CmsTypeRegistry.inPublicApi), the same ones entry data carries, in the
@@ -110,6 +114,7 @@ public class PublicItemService {
         return new PublicType(t.apiId(), labels.typeName(t), labels.typeDescription(t), t.titleField(), fields, byName);
     }
 
+    /** One field of the schema, for a type or a record class alike. */
     private PublicField field(CmsFieldDescriptor f) {
         return new PublicField(f.name(), labels.fieldLabel(f), f.type().jsonName(), f.required(),
                 FieldOptions.of(f, types, labels, optionSources, false));
@@ -121,6 +126,10 @@ public class PublicItemService {
                 .orElseThrow(() -> new CmsNotFoundException("Unknown content type " + apiId));
     }
 
+    /**
+     * The item as the public API answers it: its field values in the public shape, and its slug and publication date
+     * when the type is {@code Publishable} (null otherwise).
+     */
     private PublicEntry entry(LoadedItem item) {
         Publishable p = item.entity() instanceof Publishable pub ? pub : null;
         return new PublicEntry(item.entity().getId(), p == null ? null : p.getPublication().getSlug(),
@@ -128,6 +137,7 @@ public class PublicItemService {
                 binder.read(item, ReadMode.PUBLIC));
     }
 
+    /** The key as an id; one that is not a number throws the same 404 as an item that doesn't exist. */
     private static long parseId(String apiId, String key) {
         try {
             return Long.parseLong(key);
@@ -136,6 +146,7 @@ public class PublicItemService {
         }
     }
 
+    /** The one 404 for every reason an item isn't shown (missing, draft, trashed), so that they can't be told apart. */
     private static CmsNotFoundException notFound(String apiId, String key) {
         return new CmsNotFoundException("No published " + apiId + " " + key);
     }

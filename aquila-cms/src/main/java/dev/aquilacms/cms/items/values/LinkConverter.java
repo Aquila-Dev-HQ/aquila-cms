@@ -22,6 +22,10 @@ public class LinkConverter implements FieldConverter {
         return Set.of(CmsFieldType.LINK);
     }
 
+    /**
+     * A {@link LinkView}: the target's id, its title and, when it is {@link Publishable}, its slug. Null in a public
+     * read when the public may not see the target.
+     */
     @Override
     public Object read(Object entityValue, CmsFieldDescriptor f, ReadContext ctx) {
         if (entityValue == null) {
@@ -35,6 +39,10 @@ public class LinkConverter implements FieldConverter {
         return new LinkView(target.getId(), LinkTargets.title(ctx.types(), target), slug);
     }
 
+    /**
+     * Looks the target up by its id. Refused when the value is not a positive whole number, or when there is no such
+     * item or it is in the trash.
+     */
     @Override
     public Object write(Object requestValue, CmsFieldDescriptor f, WriteContext ctx) {
         if (requestValue == null) {
@@ -54,6 +62,7 @@ public class LinkConverter implements FieldConverter {
         return entityValue == null ? null : ((Model) entityValue).getId();
     }
 
+    /** The linked item, under its type's apiId; nothing for null. */
     @Override
     public Set<TargetRef> references(Object entityValue, CmsFieldDescriptor f, CmsTypeRegistry types) {
         if (entityValue == null) {

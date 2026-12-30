@@ -43,6 +43,7 @@ public class ItemAdminController {
 
     /** Query parameters with a meaning of their own; every other parameter is a filter on a field of that name. */
     private static final Set<String> RESERVED = Set.of("q", "status", "sort", "offset", "limit");
+    // How many link picker entries to answer when the request gives no limit.
     private static final int OPTIONS_DEFAULT_LIMIT = 20;
 
     private final CmsTypeRegistry types;
@@ -62,6 +63,10 @@ public class ItemAdminController {
 
     // Spring turns ?status=PUBLISHED into the enum, and an unknown value into a 400 problem by itself. A Map
     // parameter receives every query parameter; the named ones are removed.
+    /**
+     * GET /items: one page of the type's list. {@code q} searches, {@code status} and the field filters narrow,
+     * {@code sort}, {@code offset} and {@code limit} order and page; a bad value is a 400 problem.
+     */
     @GetMapping("/items")
     public ItemListResponse list(@PathVariable String apiId, @RequestParam(required = false) String q,
             @RequestParam(required = false) StatusFilter status, @RequestParam(required = false) String sort,
@@ -73,6 +78,7 @@ public class ItemAdminController {
         return assembler.list(types.get(apiId), new ItemQuery(q, status, filters, sort, offset, pageSize));
     }
 
+    /** POST /items: creates an item from the form and answers 201 with it; 400 with field errors when it is invalid. */
     @PostMapping("/items")
     @ResponseStatus(HttpStatus.CREATED)
     public AdminItemResponse create(@PathVariable String apiId, @RequestBody ItemRequest body) {
@@ -80,17 +86,27 @@ public class ItemAdminController {
         return assembler.item(apiId, id);
     }
 
+    /** GET /items/{id}: the item's working copy, which is what the edit form shows. */
     @GetMapping("/items/{id}")
     public AdminItemResponse get(@PathVariable String apiId, @PathVariable long id) {
         return assembler.item(apiId, id);
     }
 
+    /**
+     * PUT /items/{id}: saves the form. A published item is not changed by this: the edit is kept as its pending
+     * revision until it is published.
+     */
     @PutMapping("/items/{id}")
     public AdminItemResponse update(@PathVariable String apiId, @PathVariable long id, @RequestBody ItemRequest body) {
         items.update(apiId, id, body);
         return assembler.item(apiId, id);
     }
 
+    /**
+     * DELETE /items/{id}: moves the item to the trash; {@code ?permanent=true} deletes a trashed item for good. A type
+     * without a trash is deleted for good either way. Answers 204, or 409 when the delete is refused (not in the trash
+     * yet, or something still refers to the item).
+     */
     @DeleteMapping("/items/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable String apiId, @PathVariable long id,
@@ -98,35 +114,49 @@ public class ItemAdminController {
         items.delete(apiId, id, permanent);
     }
 
+    /**
+     * POST /items/{id}/publish: applies the pending revision, if there is one, and makes the item public. 400 when the
+     * item is invalid, 409 for a type that cannot be published.
+     */
     @PostMapping("/items/{id}/publish")
     public AdminItemResponse publish(@PathVariable String apiId, @PathVariable long id) {
         revisions.publish(apiId, id);
         return assembler.item(apiId, id);
     }
 
+    /** POST /items/{id}/unpublish: takes the item back to a draft; a pending revision is applied to it first. */
     @PostMapping("/items/{id}/unpublish")
     public AdminItemResponse unpublish(@PathVariable String apiId, @PathVariable long id) {
         revisions.unpublish(apiId, id);
         return assembler.item(apiId, id);
     }
 
+    /**
+     * POST /items/{id}/discard: drops the pending revision and leaves the live item as it is. 409 when there is none.
+     */
     @PostMapping("/items/{id}/discard")
     public AdminItemResponse discard(@PathVariable String apiId, @PathVariable long id) {
         revisions.discard(apiId, id);
         return assembler.item(apiId, id);
     }
 
+    /** POST /items/{id}/restore: takes the item out of the trash. An item that is not in the trash is left as it is. */
     @PostMapping("/items/{id}/restore")
     public AdminItemResponse restore(@PathVariable String apiId, @PathVariable long id) {
         items.restore(apiId, id);
         return assembler.item(apiId, id);
     }
 
+    /**
+     * POST /bulk: one action over several items. An item that fails does not fail the request: the answer lists the
+     * ids that worked and, for each of the others, the reason.
+     */
     @PostMapping("/bulk")
     public BulkResult bulk(@PathVariable String apiId, @RequestBody BulkRequest body) {
         return bulk.run(apiId, body);
     }
 
+    /** GET /options: the items of this type that a link picker offers, narrowed by the search text {@code q}. */
     @GetMapping("/options")
     public List<LinkOption> options(@PathVariable String apiId, @RequestParam(required = false) String q,
             @RequestParam(defaultValue = "" + OPTIONS_DEFAULT_LIMIT) int limit) {

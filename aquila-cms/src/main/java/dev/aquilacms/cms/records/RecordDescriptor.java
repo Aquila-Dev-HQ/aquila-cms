@@ -15,6 +15,7 @@ import java.util.List;
 public record RecordDescriptor(String name, Class<? extends RecordModel> recordClass, String labelFallback,
         List<CmsFieldDescriptor> fields) {
 
+    /** The field with this name; an {@code IllegalArgumentException} if the record class has none. */
     public CmsFieldDescriptor field(String name) {
         return fields.stream().filter(f -> f.name().equals(name)).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException(recordClass.getName() + " has no field '" + name + "'"));

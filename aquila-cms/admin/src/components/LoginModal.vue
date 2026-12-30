@@ -21,6 +21,7 @@ function open(): Promise<void> {
   return promise
 }
 
+// Closes the dialog and answers everyone waiting on open(): resolved after a login, rejected when it was given up.
 function settle(ok: boolean) {
   const p = pending
   pending = null
@@ -28,6 +29,7 @@ function settle(ok: boolean) {
   if (p) ok ? p.resolve() : p.reject(new Error('Login cancelled'))
 }
 
+// The dialog closing by itself (Escape, its X, a click outside) counts as giving up.
 function onOpenChange(value: boolean) {
   if (!value) settle(false)
 }

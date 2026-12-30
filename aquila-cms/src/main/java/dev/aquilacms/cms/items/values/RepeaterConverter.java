@@ -47,6 +47,7 @@ import org.springframework.beans.factory.ObjectFactory;
  */
 public class RepeaterConverter implements FieldConverter {
 
+    // The reserved keys of a record: its type name and its id.
     private static final String TYPE = RecordCodec.TYPE;
     private static final String ID = RecordCodec.ID;
 
@@ -54,6 +55,7 @@ public class RepeaterConverter implements FieldConverter {
     private final CmsRecordRegistry records;
     private final Validator validator;
     private final EntityManager em;
+    // Only to measure the stored JSON against the field's maximum length (see checkLength).
     private final RecordCodec codec;
     private final RecordReferences references;
 
@@ -78,6 +80,10 @@ public class RepeaterConverter implements FieldConverter {
 
     // ---- reading ------------------------------------------------------------------------------------------------
 
+    /**
+     * Each record as a map in its read shape. The public API gets neither the unread records nor the inner fields it
+     * doesn't serve.
+     */
     @Override
     public Object read(Object entityValue, CmsFieldDescriptor f, ReadContext ctx) {
         boolean isPublic = ctx.mode() == ReadMode.PUBLIC;
@@ -130,10 +136,15 @@ public class RepeaterConverter implements FieldConverter {
         return references.in((List<?>) entityValue, types);
     }
 
+    /** Turns the value of one inner field into the shape that is being built. */
     private interface InnerValue {
         Object convert(Object value, CmsFieldDescriptor inner);
     }
 
+    /**
+     * The record as an ordered map: {@code _type}, {@code _id}, then every field that {@code shown} accepts, each
+     * converted by {@code inner}.
+     */
     private Map<String, Object> toMap(RecordModel record, Function<CmsFieldDescriptor, Boolean> shown,
             InnerValue inner) {
         RecordDescriptor type = records.forClass(record.getClass());
@@ -149,11 +160,16 @@ public class RepeaterConverter implements FieldConverter {
         return out;
     }
 
+    /** One of a converter's request shapes, so that a method reference can choose it. */
     private interface Shape {
         Object of(FieldConverter converter, Object value, CmsFieldDescriptor f);
     }
 
-    /** @param shape which of the converters' two request shapes: {@code toRequest} or {@code toDraft} */
+    /**
+     * One inner value as a form would send it.
+     *
+     * @param shape which of the converters' two request shapes: {@code toRequest} or {@code toDraft}
+     */
     private Object innerToRequest(Object value, CmsFieldDescriptor f, Shape shape) {
         return switch (f.type()) {
             // A record has the ids at hand; the converters would want the entities, a query each.
@@ -181,10 +197,15 @@ public class RepeaterConverter implements FieldConverter {
         return em.find(target, idOf(ref));
     }
 
+    /** The id that a {@link MediaRef} or a {@link LinkRef} holds. */
     private static Long idOf(Object ref) {
         return ref instanceof MediaRef media ? media.id() : ((LinkRef<?>) ref).id();
     }
 
+    /**
+     * A new list with {@code change} applied to every element. A null element stays null; a null list gives an empty
+     * one.
+     */
     private static List<Object> each(Object list, Function<Object, Object> change) {
         List<Object> out = new ArrayList<>();
         if (list != null) {
@@ -193,6 +214,7 @@ public class RepeaterConverter implements FieldConverter {
         return out;
     }
 
+    /** The converter for an inner field's type. */
     private FieldConverter converter(CmsFieldDescriptor f) {
         return converters.getObject().get(f.type());
     }
@@ -282,6 +304,10 @@ public class RepeaterConverter implements FieldConverter {
         return record;
     }
 
+    /**
+     * Converts one inner value and sets it on the record. Throws {@link FieldValueException} when the converter refuses
+     * the value, when the setter throws, or when the record's class copied a list and so lost its unread records.
+     */
     private void writeInner(Object requestValue, CmsFieldDescriptor f, BeanWrapper bean, WriteContext ctx) {
         Object value = ctx.keepsOption(f, requestValue) ? requestValue
                 : toRefs(converter(f).write(requestValue, f, ctx), f);
@@ -307,6 +333,10 @@ public class RepeaterConverter implements FieldConverter {
         };
     }
 
+    /**
+     * The record type that {@code _type} names. A list of a single type may leave it out; an unknown name, or one this
+     * list doesn't allow, is refused.
+     */
     private RecordDescriptor typeOf(Object name, CmsFieldDescriptor list) {
         if (name == null) {
             if (list.mixed()) {
@@ -334,6 +364,10 @@ public class RepeaterConverter implements FieldConverter {
         return s;
     }
 
+    /**
+     * Marks the id as used in this item, and notes an error about the record itself if another record already has it.
+     * Null claims nothing.
+     */
     private static void claimId(String id, WriteContext ctx, Map<String, String> errors) {
         if (id != null && !ctx.recordIds().add(id)) {
             errors.put("", "has the same " + ID + " as another record of this item");
@@ -353,6 +387,7 @@ public class RepeaterConverter implements FieldConverter {
         }
     }
 
+    /** Throws the errors collected so far as one {@link RecordErrors}. A lenient write never throws. */
     private static void throwIfAny(Map<String, String> errors, WriteContext ctx) {
         if (!errors.isEmpty() && ctx.mode() != BindMode.LENIENT) {
             throw new RecordErrors(errors);
@@ -378,6 +413,10 @@ public class RepeaterConverter implements FieldConverter {
         }
     }
 
+    /**
+     * What is wrong in one record, by path: Bean Validation on the record, then each inner field's own
+     * {@link FieldConverter#check}, which is how a list inside the record is reached.
+     */
     private Map<String, String> errorsIn(RecordModel record, BindMode mode) {
         Map<String, String> errors = new LinkedHashMap<>();
         validate(record, Set.of(), errors);

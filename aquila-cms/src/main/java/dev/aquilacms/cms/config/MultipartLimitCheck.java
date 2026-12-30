@@ -27,6 +27,9 @@ public class MultipartLimitCheck {
         this.env = env;
     }
 
+    /**
+     * Compares Boot's two multipart limits with the CMS's upload limit and logs a warning for each one that is too low.
+     */
     @EventListener(ApplicationReadyEvent.class)
     public void check() {
         DataSize cms = props.media().maxUploadSize();
@@ -36,6 +39,10 @@ public class MultipartLimitCheck {
         warnIfBelow("max-request-size", DataSize.ofMegabytes(10), cms, true);
     }
 
+    /**
+     * Warns when the host's limit is below the CMS's, or equal to it when {@code needsHeadroom} asks for more.
+     * {@code bootDefault} is the limit that applies when the host has not set the property.
+     */
     private void warnIfBelow(String name, DataSize bootDefault, DataSize cms,
             boolean needsHeadroom) {
         DataSize host = Binder.get(env).bind("spring.servlet.multipart." + name, DataSize.class).orElse(bootDefault);

@@ -15,8 +15,10 @@ import org.springframework.data.repository.query.Param;
  */
 public interface CmsRevisionRepository extends JpaRepository<CmsRevision, Long> {
 
+    /** One item's revision in the given state; empty when it has none. {@code entityType} is the type's apiId. */
     Optional<CmsRevision> findByEntityTypeAndEntityIdAndState(String entityType, long entityId, RevisionState state);
 
+    /** The revisions in the given state of several items of one type, in one query. Items without one are left out. */
     List<CmsRevision> findByEntityTypeAndStateAndEntityIdIn(String entityType, RevisionState state,
             Collection<Long> entityIds);
 
@@ -31,6 +33,7 @@ public interface CmsRevisionRepository extends JpaRepository<CmsRevision, Long> 
     List<Long> findEntityIdsWithState(@Param("type") String type, @Param("state") RevisionState state,
             @Param("ids") Collection<Long> ids);
 
+    /** Removes every revision of one item, whatever its state. A derived delete, so the caller needs a transaction. */
     void deleteByEntityTypeAndEntityId(String entityType, long entityId);
 
     /** One row per entity type that has revisions: {@code [entityType, count]}. For the orphan check at startup. */

@@ -8,6 +8,8 @@ import { router } from './router'
 import { useSession } from './stores/session'
 import './assets/main.css'
 
+// The admin app's entry point: creates the app, opens the interface for the modules' bundles, loads them, and only
+// then installs the router and mounts.
 disableIconifyApi()
 const app = createApp(App).use(createPinia()).use(ui)
 installPluginInterface(app, router)

@@ -26,6 +26,7 @@ public class DefaultEntityFilter implements ManagedClassNameFilter {
         this.candidates = candidates;
     }
 
+    /** Keeps every class except a default that a site entity replaced. The first call runs the scan. */
     @Override
     public boolean matches(String className) {
         return resolution().excluded().stream().noneMatch(c -> c.getName().equals(className));

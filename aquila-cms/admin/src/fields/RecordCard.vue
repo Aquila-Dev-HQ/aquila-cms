@@ -20,19 +20,25 @@ const props = defineProps<{
   record: RecordValue
   /** The record's class; undefined when it is gone. */
   type: RecordView | undefined
+  /** The record classes of the content type, by name, for the form inside. */
   records: Record<string, RecordView>
   /** The whole item's values, passed on to the editors. */
   form: Readonly<Record<string, unknown>>
   /** Where the list is that the record is in. */
   place?: FieldPlace
+  /** The messages about this record; absent when there are none. */
   errors?: CardErrors
+  /** Whether the form is showing. The list keeps this; the card asks for a change with `toggle`. */
   expanded: boolean
+  /** The first and the last card of the list cannot move up and down. */
   first: boolean
   last: boolean
 }>()
 const emit = defineEmits<{
+  /** The record with a field changed. */
   'update:record': [value: RecordValue]
   toggle: []
+  /** Asks to move the record one place up (-1) or down (1). */
   move: [by: -1 | 1]
   remove: []
   /** A drag by the handle starts, and ends (also when it is given up). */
@@ -48,6 +54,7 @@ const summary = computed(() => {
   const text = props.type && !unread.value ? recordSummary(props.record, props.type) : ''
   return text && ` · "${text}"`
 })
+// The form of a record has one group without a label: all its fields, in the order of the class.
 const sections = computed(() => [{ label: null, keys: (props.type?.fields ?? []).map((f) => f.key) }])
 
 // The form is made when the card first opens (a long list of rich text would be slow) and only hidden after that, so what
@@ -55,6 +62,7 @@ const sections = computed(() => [{ label: null, keys: (props.type?.fields ?? [])
 const drawn = ref(props.expanded)
 watch(() => props.expanded, (open) => { if (open) drawn.value = true })
 
+// A move button: asks the list to move the record, then focuses the button again, or its neighbour if it got disabled.
 async function move(by: -1 | 1, event: MouseEvent) {
   const pressed = event.currentTarget as HTMLButtonElement
   const other = (by === -1 ? pressed.nextElementSibling : pressed.previousElementSibling) as HTMLElement
@@ -66,6 +74,7 @@ async function move(by: -1 | 1, event: MouseEvent) {
 }
 
 const card = useTemplateRef<HTMLElement>('card')
+// The handle's dragstart: marks the drag as a move, shows the whole card under the pointer, and tells the list.
 function grab(event: DragEvent) {
   const data = event.dataTransfer
   if (data && card.value) {

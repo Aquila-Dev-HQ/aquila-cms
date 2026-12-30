@@ -14,6 +14,7 @@ const date = computed(() => (parts.value ? new CalendarDate(parts.value.year, pa
 const pendingTime = ref<Time | undefined>()
 const time = computed(() => (parts.value ? new Time(parts.value.hour, parts.value.minute) : pendingTime.value))
 
+// Called with the half that changed (null when it was cleared); the other half is taken from the current value.
 function change(next: { date?: CalendarDate | null; time?: Time | null }) {
   const d = next.date === undefined ? date.value : next.date
   const t = next.time === undefined ? time.value : next.time

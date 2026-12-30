@@ -40,6 +40,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class MediaService {
 
     private static final Logger log = LoggerFactory.getLogger(MediaService.class);
+    // The length of the alt_text column.
     private static final int ALT_MAX = 500;
 
     /** Sniffed type -> file extension used on disk (never taken from the client's file name). */
@@ -66,7 +67,15 @@ public class MediaService {
         this.props = props;
     }
 
-    /** {@code MultipartFile} is Spring's wrapper for one uploaded file part. */
+    /**
+     * Stores an uploaded file and its row. {@code MultipartFile} is Spring's wrapper for one uploaded file part.
+     *
+     * <p>The type comes from the content, never from the client; a raster image also gets its width and height.
+     *
+     * @throws CmsValidationException when there is no file, its type is not one of the supported ones, or the alt text
+     *     is too long
+     * @throws PayloadTooLargeException when the file is larger than the configured upload limit
+     */
     public MediaAsset upload(MultipartFile file, String altText) {
         if (file == null || file.isEmpty()) {
             throw new CmsValidationException(Map.of("file", "required"));
@@ -97,6 +106,8 @@ public class MediaService {
                 a.setHeight(wh[1]);
             }
         }
+        // File first, row second: a file without a row can be removed again below, a row without a file could not be
+        // served.
         String stored = storage.store(new ByteArrayInputStream(bytes), EXTENSIONS.get(mime));
         a.setStoredPath(stored);
         try {
@@ -107,16 +118,19 @@ public class MediaService {
         }
     }
 
+    /** The whole library, newest first. */
     @Transactional(readOnly = true)
     public List<MediaAsset> list() {
         return media.findAll(Sort.by(Sort.Direction.DESC, "createdAt", "id"));
     }
 
+    /** The asset's row, or a {@link CmsNotFoundException} (a 404) when there is none. */
     @Transactional(readOnly = true)
     public MediaAsset get(long id) {
         return media.findById(id).orElseThrow(() -> new CmsNotFoundException("media " + id + " not found"));
     }
 
+    /** Changes the alt text; blank clears it. Throws like {@link #get(long)}, and when the text is too long. */
     public MediaAsset updateAltText(long id, String altText) {
         MediaAsset a = get(id);
         a.setAltText(cleanAlt(altText)); // managed entity: written back on commit
@@ -157,6 +171,10 @@ public class MediaService {
         return out;
     }
 
+    /**
+     * Deletes the row, and the file once the transaction has committed. Refused with a {@link CmsConflictException}
+     * while anything still uses the file.
+     */
     public void delete(long id) {
         MediaAsset a = get(id);
         List<SourceRef> sources = finder.sourcesOf(MediaAsset.class, CmsReference.MEDIA, id);
@@ -176,6 +194,7 @@ public class MediaService {
         });
     }
 
+    /** Deletes a stored file and only logs a failure: a file left behind is harmless, a failed request is not. */
     private void deleteQuietly(String stored) {
         try {
             storage.delete(stored);
@@ -184,6 +203,7 @@ public class MediaService {
         }
     }
 
+    /** Stripped alt text, {@code null} for none or blank; over {@code ALT_MAX} characters is a validation error. */
     private static String cleanAlt(String alt) {
         if (alt == null || alt.isBlank()) {
             return null;

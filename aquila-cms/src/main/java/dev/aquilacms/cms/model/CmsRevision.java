@@ -26,6 +26,7 @@ public class CmsRevision {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // The apiId of the item's content type; with entityId it names the item, as in CmsReference (no foreign key).
     @Column(name = "entity_type", nullable = false, length = 100)
     private String entityType;
 
@@ -62,6 +63,7 @@ public class CmsRevision {
 
     protected CmsRevision() {} // JPA
 
+    /** A new {@code PENDING} revision of item {@code entityId} of the type whose apiId is {@code entityType}. */
     public CmsRevision(String entityType, long entityId, String dataJson) {
         this.entityType = entityType;
         this.entityId = entityId;

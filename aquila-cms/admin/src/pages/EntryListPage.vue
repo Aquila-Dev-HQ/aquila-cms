@@ -12,6 +12,8 @@ import { DEBOUNCE_MS } from '../fields/useLinkSearch'
 import { adminMediaSrc } from '../media/mediaPath'
 import { useTypes } from '../stores/types'
 
+// The list page of one content type: a table of its items that can be searched, filtered, sorted and paged, with
+// bulk actions on the selected rows. A click on a row opens the item's edit page.
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
@@ -23,6 +25,7 @@ const typeName = computed(() => type.value?.plural ?? apiId.value)
 
 const columns = computed(() => (type.value ? listColumns(type.value) : []))
 const defs = computed(() => (type.value ? filterDefs(type.value) : []))
+// The status menu is drawn by itself, before the filters on fields; filterDefs always puts it first.
 const fieldDefs = computed(() => defs.value.filter((d) => d.key !== 'status'))
 const statusDef = computed(() => defs.value[0])
 
@@ -97,6 +100,7 @@ watch(
   { immediate: true },
 )
 
+// Sets one field filter. The menu's "any" entry clears it: an empty value is left out of the request.
 function setFilter(key: string, value: string) {
   filters.value = { ...filters.value, [key]: value === ANY ? '' : value }
 }
@@ -113,6 +117,7 @@ const toggle = (id: number, on: boolean | 'indeterminate') =>
 // ---- bulk actions
 const busy = ref(false)
 const confirmingDelete = ref(false)
+// Runs an action on the selected rows, says in a toast how many succeeded and which failed, and loads the list again.
 async function runBulk(action: BulkAction) {
   if (!type.value) return
   busy.value = true
@@ -129,6 +134,7 @@ async function runBulk(action: BulkAction) {
     busy.value = false
   }
 }
+// The delete dialog's confirm button.
 async function confirmedDelete(action: BulkAction) {
   confirmingDelete.value = false
   await runBulk(action)
@@ -141,14 +147,17 @@ const deleteQuestion = computed(
 const deleteDescription = computed(() => deleteNote({ softDeletable: !!type.value?.softDeletable }, trashedView.value))
 
 // ---- cells
+// How the list is sorted by a column, in the words aria-sort takes; sortIcon is the arrow that goes with it.
 const sortOf = (key: string | null) => (key && sort.value === key ? 'ascending' : key && sort.value === `-${key}` ? 'descending' : 'none')
 const sortIcon = (key: string | null) => ({ ascending: 'i-lucide-arrow-up', descending: 'i-lucide-arrow-down', none: 'i-lucide-arrow-up-down' })[sortOf(key)]
 
+// The text of a link cell: the target's title, "(untitled)" for a target without one, nothing when there is no link.
 const linkTitle = (v: unknown) => (v as LinkValue | null)?.title || ((v as LinkValue | null) ? '(untitled)' : '')
 // Slot names for UTable: `<column id>-header` / `-cell`. Field columns are prefixed so a field called "status" can't clash.
 const colId = (c: { kind: string; key: string }) => (c.kind === 'field' ? `f_${c.key}` : c.key)
 const headerSlot = (c: { kind: string; key: string }) => `${colId(c)}-header`
 const cellSlot = (c: { kind: string; key: string }) => `${colId(c)}-cell`
+// The title column is the first one and keeps its bare key; its cell is a link to the item.
 const titleSlot = computed(() => `${columns.value[0]?.key}-cell`)
 const fieldColumns = computed(() => columns.value.filter((c) => c.kind === 'field'))
 const tableColumns = computed<TableColumn<AdminItem>[]>(() => [

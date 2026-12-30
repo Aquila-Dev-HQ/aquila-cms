@@ -24,6 +24,10 @@ public class AdminPlugins {
 
     // ObjectProvider is "every bean of this type, possibly none", fetched when asked. A site without modules has no
     // AdminPlugin at all, and that must not be an error.
+    /**
+     * Works out the URLs, the plugins in the order of their names. Throws an {@link AquilaStartupException} for a
+     * plugin whose {@code plugin.js} is not on the classpath; {@code plugin.css} is optional.
+     */
     public AdminPlugins(ObjectProvider<AdminPlugin> plugins) {
         List<String> found = new ArrayList<>();
         // distinct: two beans with one name mean the same files, and a script that ran twice would register its screens
@@ -43,6 +47,9 @@ public class AdminPlugins {
         this.urls = List.copyOf(found);
     }
 
+    /**
+     * The bundle URLs in the order to load them: plugin by plugin, a plugin's stylesheet (if any) before its script.
+     */
     public List<String> urls() {
         return urls;
     }

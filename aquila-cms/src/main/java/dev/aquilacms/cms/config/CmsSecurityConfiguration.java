@@ -76,6 +76,7 @@ public class CmsSecurityConfiguration {
 
     /** Session attribute holding the CMS login (kept separate from the host's, see newContextRepository). */
     public static final String CONTEXT_KEY = "AQUILA_CMS_SECURITY_CONTEXT";
+    // The cookie that holds the CSRF token, the request header the admin app sends it back in, and the cookie's path.
     static final String CSRF_COOKIE = "CMS-XSRF-TOKEN";
     static final String CSRF_HEADER = "X-CMS-XSRF-TOKEN";
     static final String CSRF_PATH = "/cms";
@@ -96,7 +97,11 @@ public class CmsSecurityConfiguration {
     }
 
     /**
-     * {@code @Order(HIGHEST_PRECEDENCE + 10)} puts this chain ahead of any chain the host defines (hosts normally
+     * The filter chain for /cms/**. Open to everyone: GET on the public API and the media files, the admin app's own
+     * files, and the admin API's config and login routes. Every other request needs the CMS login, and every unsafe
+     * one (POST, PUT, DELETE) the CSRF token as well.
+     *
+     * <p>{@code @Order(HIGHEST_PRECEDENCE + 10)} puts this chain ahead of any chain the host defines (hosts normally
      * use the default order, which is last), so /cms/** is always handled here.
      */
     @Bean(name = "aquilaCmsSecurityFilterChain")
@@ -211,11 +216,13 @@ public class CmsSecurityConfiguration {
         private final CsrfTokenRequestHandler plain = new CsrfTokenRequestAttributeHandler();
         private final CsrfTokenRequestHandler xor = new XorCsrfTokenRequestAttributeHandler();
 
+        /** Makes the token available to the request the way Spring's default (masking) handler does. */
         @Override
         public void handle(HttpServletRequest request, HttpServletResponse response, Supplier<CsrfToken> csrfToken) {
             xor.handle(request, response, csrfToken);
         }
 
+        /** A header value is the raw token; without the header, a masked token in a request parameter is accepted. */
         @Override
         public String resolveCsrfTokenValue(HttpServletRequest request, CsrfToken csrfToken) {
             String header = request.getHeader(csrfToken.getHeaderName());
@@ -227,6 +234,7 @@ public class CmsSecurityConfiguration {
 
     /** Reads the deferred token once per request, which makes the repository write the CSRF cookie to the response. */
     private static final class CsrfCookieFilter extends OncePerRequestFilter {
+        /** Skips everything except the admin app and the admin API. */
         @Override
         protected boolean shouldNotFilter(HttpServletRequest request) {
             String path = request.getRequestURI();

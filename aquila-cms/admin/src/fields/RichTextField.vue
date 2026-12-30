@@ -12,6 +12,8 @@ const props = defineProps<FieldEditorProps>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 const { pick } = useMediaPicker()
 
+// The toolbar: groups of buttons, in order. An entry with a `slot` is drawn by this component, in the template of
+// that name below.
 const items = [
   [
     { kind: 'mark', mark: 'bold', icon: 'i-lucide-bold', tooltip: { text: 'Bold' } },
@@ -53,16 +55,19 @@ async function insertImage(editor: Editor) {
   editor.chain().focus().insertCmsImage({ mediaId: media.id, src: adminMediaSrc(media.url), alt: media.altText ?? '' }).run()
 }
 
+// The link popover: whether it is open, the address being typed, and the message when the address is refused.
 const linkOpen = ref(false)
 const linkHref = ref('')
 const linkError = ref('')
 const LINK_HINT = 'Only http, https, mailto or /site-paths'
 
+// The popover opens: start from the address of the link the cursor is in, if it is in one.
 function openLink(editor: Editor) {
   linkHref.value = editor.getAttributes('link').href ?? ''
   linkError.value = ''
 }
 
+// Puts the link on the selection, or changes the whole link the cursor is in. An empty address removes the link.
 function applyLink(editor: Editor) {
   const href = linkHref.value.trim()
   if (!href) return removeLink(editor)
@@ -79,6 +84,7 @@ function removeLink(editor: Editor) {
   linkOpen.value = false
 }
 
+// The value as the editor takes it: anything that is not a string counts as empty.
 const content = computed(() => (typeof props.modelValue === 'string' ? props.modelValue : ''))
 
 // When modelValue changes from outside (the page refilled the form after a save), UEditor calls setContent, which

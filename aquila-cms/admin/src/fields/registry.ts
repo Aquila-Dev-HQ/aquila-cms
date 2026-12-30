@@ -60,12 +60,15 @@ export interface FieldEditorDef {
   toRequest?: (value: unknown, field: FieldView, records: Record<string, RecordView>, place?: FieldPlace) => unknown
 }
 
+// The editor of each kind of field, by the kind's JSON name. Filled at the end of this file.
 const editors = new Map<string, FieldEditorDef>()
 
+/** Sets the editor for a kind of field, replacing the one it had. */
 export function registerField(type: string, def: FieldEditorDef): void {
   editors.set(type, def)
 }
 
+/** The editor for a kind of field. Throws for a kind that has none. */
 export function fieldEditor(type: string): FieldEditorDef {
   const def = editors.get(type)
   if (!def) throw new Error(`No editor registered for field type "${type}"`)
@@ -78,6 +81,10 @@ export function fieldEditor(type: string): FieldEditorDef {
 export const fieldOverrides = new Map<string, FieldEditorDef>()
 const overrideKey = (typeApiId: string, fieldPath: string) => `${typeApiId}:${fieldPath}`
 
+/**
+ * Adds a module's editor for one field of one content type; this is window.AquilaAdmin.registerFieldEditor. The first
+ * one stays: a second for the same field is refused and logged to the console.
+ */
 export function registerFieldEditor(typeApiId: string, fieldPath: string, def: FieldEditorDef): void {
   const key = overrideKey(typeApiId, fieldPath)
   if (fieldOverrides.has(key)) {

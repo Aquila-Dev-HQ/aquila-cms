@@ -52,6 +52,12 @@ public final class ItemSpecifications {
     /** One sort key; {@code field} is null for a built-in column such as {@code updatedAt}. */
     private record SortKey(String key, boolean descending, CmsFieldDescriptor field) {}
 
+    /**
+     * The specification for one list request: the rows the audience may see, narrowed by the search text (admin only)
+     * and the filters, in the requested or default order. The status, every filter and every sort key are checked
+     * here, before the specification is returned, and all problems are thrown together as one
+     * {@link CmsValidationException}. Paging is not part of it: the caller passes that to the repository.
+     */
     public static Specification<Model> build(CmsTypeDescriptor t, ItemQuery q, Audience a, FieldConverters converters,
             CmsTypeRegistry types) {
         Map<String, String> errors = new LinkedHashMap<>();
@@ -90,6 +96,11 @@ public final class ItemSpecifications {
 
     // ---- visibility: who may see which rows -------------------------------------------------------------------
 
+    /**
+     * Adds the conditions that hide rows from the audience. Trashed rows are left out, unless the admin asks for the
+     * trash, which then shows only those (whatever their status). The public sees published rows only; the admin sees
+     * every status unless the filter names one. A type without a trash or a draft stage gets no such condition.
+     */
     private static void visibility(CmsTypeDescriptor t, Audience a, StatusFilter status, Root<Model> root,
             CriteriaBuilder cb, List<Predicate> where) {
         boolean trashedOnly = a == Audience.ADMIN && status == StatusFilter.TRASHED;
@@ -183,6 +194,7 @@ public final class ItemSpecifications {
         };
     }
 
+    /** One filter as a condition on {@code from}, the table that holds the field: equality, or membership for tags. */
     private static Predicate filterPredicate(Filter f, From<?, ?> from, CriteriaBuilder cb) {
         String name = f.field().name();
         return switch (f.field().type()) {
@@ -211,6 +223,7 @@ public final class ItemSpecifications {
         return cb.exists(sub);
     }
 
+    /** Whether the field is declared by one of the type's extensions, and so lives in another table. */
     private static boolean isExtensionField(CmsTypeDescriptor t, CmsFieldDescriptor f) {
         return t.extensions().stream().map(ExtensionInfo::extensionClass).anyMatch(c -> c == f.owner());
     }
@@ -297,6 +310,7 @@ public final class ItemSpecifications {
         return Arrays.stream(spec.split(",")).map(String::trim).toList();
     }
 
+    /** A sort key without its "-". */
     private static String bareKey(String part) {
         return part.startsWith("-") ? part.substring(1) : part;
     }
@@ -312,10 +326,15 @@ public final class ItemSpecifications {
         return f != null && a == Audience.PUBLIC && !types.inPublicApi(f) ? null : f;
     }
 
+    /** The name of the title field of a link's target type, or null when the target is unmanaged or has no title. */
     private static String linkTitle(CmsTypeRegistry types, CmsFieldDescriptor link) {
         return types.forClass(link.linkTarget()).map(CmsTypeDescriptor::titleField).orElse(null);
     }
 
+    /**
+     * The ORDER BY for the parsed sort keys, with the id (descending) always added as the last key. Extension
+     * tables are joined as needed, once each however many keys use them.
+     */
     private static List<Order> orderBy(CmsTypeDescriptor t, List<SortKey> keys, Root<Model> root, CriteriaBuilder cb,
             CmsTypeRegistry types) {
         List<Order> out = new ArrayList<>();
@@ -329,6 +348,7 @@ public final class ItemSpecifications {
         return out;
     }
 
+    /** The column of a built-in sort key; {@code slug} and {@code publishedAt} live in the embedded publication. */
     private static Expression<?> builtIn(String key, Root<Model> root) {
         return switch (key) {
             case "slug" -> root.get("publication").get("slug");
@@ -337,6 +357,10 @@ public final class ItemSpecifications {
         };
     }
 
+    /**
+     * The expression to sort by for a field: its column, or for a link the title of its target. {@code extensionJoins}
+     * holds the extension joins made so far for this query, so that each extension table is joined only once.
+     */
     private static Expression<?> fieldExpression(CmsTypeDescriptor t, CmsFieldDescriptor f, Root<Model> root,
             CriteriaBuilder cb, CmsTypeRegistry types, Map<Class<?>, From<?, ?>> extensionJoins) {
         From<?, ?> base = root;

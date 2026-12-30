@@ -26,9 +26,11 @@ public class CmsRecordRegistry implements InitializingBean, DisposableBean {
 
     private final Map<String, RecordDescriptor> byName = new LinkedHashMap<>();
     private final Map<Class<?>, RecordDescriptor> byClass = new LinkedHashMap<>();
+    // For each X of a List<X> of records: the record type names that list may hold.
     private final Map<Class<?>, List<String>> namesByElementType;
     private final Set<String> unreadableFields = ConcurrentHashMap.newKeySet(); // safe for requests in parallel
 
+    /** Indexes what the scan found, by record type name and by class. */
     public CmsRecordRegistry(RecordScanner.Result scanned) {
         for (RecordDescriptor d : scanned.records()) {
             byName.put(d.name(), d);
@@ -37,16 +39,19 @@ public class CmsRecordRegistry implements InitializingBean, DisposableBean {
         this.namesByElementType = scanned.namesByElementType();
     }
 
+    /** Called by Spring once this bean is built: from here on {@link RecordListType} can find the registry. */
     @Override
     public void afterPropertiesSet() {
         RecordRegistries.add(this);
     }
 
+    /** Called by Spring when the application stops, so that a stopped application's registry is no longer found. */
     @Override
     public void destroy() {
         RecordRegistries.remove(this);
     }
 
+    /** The record class with this record type name, or empty if the site has none. */
     public Optional<RecordDescriptor> find(String name) {
         return Optional.ofNullable(byName.get(name));
     }

@@ -102,6 +102,7 @@ public class CmsTypeRegistry {
                 entityRegistry::activeClass);
     }
 
+    /** The rule itself: the active class of the target if that is one of {@code cmsTypes}, otherwise null. */
     private static Function<Class<?>, Class<? extends Model>> linkTargets(Set<Class<?>> cmsTypes,
             Function<Class<? extends Model>, Class<? extends Model>> activeClass) {
         // A link target may name a replaceable base; the active class is the one that must be a @CmsType.
@@ -135,10 +136,12 @@ public class CmsTypeRegistry {
         return List.copyOf(byApiId.values());
     }
 
+    /** The type with this apiId, or empty if there is none. */
     public Optional<CmsTypeDescriptor> find(String apiId) {
         return Optional.ofNullable(byApiId.get(apiId));
     }
 
+    /** The type with this apiId; a {@link CmsNotFoundException} if there is none. */
     public CmsTypeDescriptor get(String apiId) {
         return find(apiId).orElseThrow(() -> new CmsNotFoundException("unknown content type '" + apiId + "'"));
     }

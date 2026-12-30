@@ -58,6 +58,7 @@ public class RecordCodec {
             .build();
     private static final TypeReference<List<Map<String, Object>>> RECORDS = new TypeReference<>() {};
 
+    // The CMS's own keys in a stored record: its record type name, its id, and the media and items it refers to.
     public static final String TYPE = "_type";
     public static final String ID = "_id";
     static final String REFS = "_refs";
@@ -96,6 +97,7 @@ public class RecordCodec {
                 : registry.get().namesFor("A list to store", elementType));
     }
 
+    /** The JSON for the list, or null when it holds no record, read or unread. {@code names} is null not to check. */
     private String encode(List<?> records, List<String> names) {
         List<?> stored = toStored(records, names);
         return stored.isEmpty() ? null : MAPPER.writeValueAsString(stored);
@@ -207,7 +209,11 @@ public class RecordCodec {
 
     // ---- writing ------------------------------------------------------------------------------------------------
 
-    /** @param names the record type names the list may hold, or null not to check */
+    /**
+     * The list as the maps that become JSON, with an unread record wherever one belongs, exactly as it was stored.
+     *
+     * @param names the record type names the list may hold, or null not to check
+     */
     private List<Map<String, Object>> toStored(List<?> records, List<String> names) {
         List<Map<String, Object>> out = new ArrayList<>();
         for (Object record : RecordList.withUnread(records)) {
@@ -216,6 +222,10 @@ public class RecordCodec {
         return out;
     }
 
+    /**
+     * One record as a map: {@code _type}, {@code _id}, each field in display order, then {@code _refs} if it has any.
+     * Throws an {@code IllegalArgumentException} for a class the registry doesn't have, or that the list may not hold.
+     */
     private Map<String, Object> toStored(RecordModel record, List<String> names) {
         RecordDescriptor type = registry.get().forClass(record.getClass());
         if (names != null && !names.contains(type.name())) {
@@ -253,6 +263,7 @@ public class RecordCodec {
         };
     }
 
+    /** The elements of a list field, each converted unless it is null; a null list gives an empty one. */
     private static List<Object> eachToStored(Object list, Function<Object, Object> toStored) {
         List<Object> out = new ArrayList<>();
         if (list != null) {
@@ -261,6 +272,7 @@ public class RecordCodec {
         return out;
     }
 
+    /** The id that a {@link MediaRef} or a {@link LinkRef} holds. */
     private static Object toId(Object ref) {
         return ref instanceof MediaRef media ? media.id() : ((LinkRef<?>) ref).id();
     }
@@ -275,6 +287,9 @@ public class RecordCodec {
     }
 
     /**
+     * The stored list as a {@link RecordList}: the records that can be read as objects, the others as unread ones in
+     * their places. An entry that isn't a JSON object at all makes the whole list not fit.
+     *
      * @param names the record type names the list may hold
      * @param mixed whether it may hold several, so that each record must say which it is
      */
@@ -336,6 +351,7 @@ public class RecordCodec {
         return record;
     }
 
+    /** The record kept as unread because of this field's value. The problem is logged the first time for the field. */
     private RawRecord unreadable(Map<String, Object> stored, RecordDescriptor type, CmsFieldDescriptor f,
             String problem) {
         String field = type.recordClass().getName() + "." + f.name();
@@ -347,6 +363,7 @@ public class RecordCodec {
         return unread(stored, f.name() + ": " + problem);
     }
 
+    /** The stored map as a {@link RawRecord}; {@code reason} is null when the list has no class of its name. */
     private static RawRecord unread(Map<String, Object> stored, String reason) {
         return new RawRecord(stored.get(TYPE) instanceof String type ? type : null,
                 stored.get(ID) instanceof String id ? id : null, reason, stored);
@@ -372,16 +389,19 @@ public class RecordCodec {
         };
     }
 
+    /** The elements of a stored list, each converted unless it is null; a stored null gives an empty list. */
     private static List<Object> eachFromStored(Object stored, Function<Object, Object> fromStored) {
         List<Object> out = new ArrayList<>();
         list(stored).forEach(e -> out.add(e == null ? null : fromStored.apply(e)));
         return out;
     }
 
+    /** The stored value as a list, null as an empty one; anything else does not fit. */
     private static List<?> list(Object stored) {
         return stored == null ? List.of() : expect(List.class, stored, "a list");
     }
 
+    /** The stored value as this type, or a {@link DoesNotFitException} saying it "is not" {@code expected}. */
     private static <T> T expect(Class<T> type, Object stored, String expected) {
         if (!type.isInstance(stored)) {
             throw new DoesNotFitException("is not " + expected);
@@ -389,6 +409,7 @@ public class RecordCodec {
         return type.cast(stored);
     }
 
+    /** Stored text parsed as a date or date-time; text the parser refuses does not fit. */
     private static Object parse(Object stored, Function<String, Object> parser, String expected) {
         try {
             return parser.apply(expect(String.class, stored, expected));
@@ -397,6 +418,7 @@ public class RecordCodec {
         }
     }
 
+    /** The enum constant with exactly this name: not the one at that position, and not ignoring case. */
     private static Object constant(Object stored, CmsFieldDescriptor f) {
         Enum<?>[] constants = f.enumType().getEnumConstants();
         for (Enum<?> e : constants) {
@@ -416,6 +438,7 @@ public class RecordCodec {
                 : line.substring(0, line.offsetByCodePoints(0, max)) + "…";
     }
 
+    /** A stored media or item id; it does not fit unless it is a whole number that a long can hold. */
     private static long id(Object stored) {
         return (Long) number(stored, long.class);
     }
@@ -442,6 +465,7 @@ public class RecordCodec {
         }
     }
 
+    /** Finds one of {@link RecordModel}'s package-private methods and makes it callable from here. */
     private static Method hidden(String name, Class<?>... parameters) {
         Method method = ReflectionUtils.findMethod(RecordModel.class, name, parameters);
         ReflectionUtils.makeAccessible(method);

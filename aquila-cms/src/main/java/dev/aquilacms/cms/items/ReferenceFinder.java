@@ -107,6 +107,7 @@ public class ReferenceFinder {
         return new ArrayList<>(out);
     }
 
+    /** The {@link SourceRef#via()} wording for a {@code cms_reference} row of that kind. */
     private static String via(ReferenceKind kind) {
         return switch (kind) {
             case RICH_TEXT -> "rich text";
@@ -193,6 +194,7 @@ public class ReferenceFinder {
         return false;
     }
 
+    /** The {@code T} of a field declared as {@code Collection<T>}; {@code Object} when it can't be told. */
     private static Class<?> elementType(Field f) {
         if (f.getGenericType() instanceof ParameterizedType p && p.getActualTypeArguments().length == 1) {
             Type arg = p.getActualTypeArguments()[0];
@@ -230,6 +232,10 @@ public class ReferenceFinder {
         return "Can't delete " + title + ": " + joined + (total == 1 ? " refers" : " refer") + " to it.";
     }
 
+    /**
+     * The lower-case name for {@code count} rows of a class: a managed type's own singular or plural label, else a
+     * readable form of the class name with an "s" added for more than one.
+     */
     private String label(Class<?> cls, int count) {
         Optional<CmsTypeDescriptor> t = types.forClass(cls);
         String one = t.map(labels::typeName).orElseGet(() -> CmsLabels.readable(cls.getSimpleName()))

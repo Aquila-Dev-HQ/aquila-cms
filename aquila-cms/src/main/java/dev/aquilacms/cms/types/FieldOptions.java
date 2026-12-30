@@ -13,7 +13,13 @@ public final class FieldOptions {
 
     private FieldOptions() {}
 
-    /** {@code withMaxLength} is false for the public view, which leaves the text limit out. */
+    /**
+     * The settings of one field: {@code values} and {@code labels} for a select, {@code maxLength} for text,
+     * {@code integer}, {@code min} and {@code max} for a number, {@code target} (an apiId) for a link, {@code records}
+     * and {@code mixed} for a list of records.
+     *
+     * <p>{@code withMaxLength} is false for the public view, which leaves the text limit out.
+     */
     public static Map<String, Object> of(CmsFieldDescriptor f, CmsTypeRegistry types, CmsLabels labels,
             CmsOptionSources sources, boolean withMaxLength) {
         Map<String, Object> o = new LinkedHashMap<>();

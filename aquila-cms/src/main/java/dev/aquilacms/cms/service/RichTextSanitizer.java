@@ -33,10 +33,18 @@ public class RichTextSanitizer {
             // No "src" here: the src is always rebuilt from the media id below.
             .addAttributes("img", MEDIA_ATTR, "alt");
 
+    /**
+     * Cleans editor HTML for storage. {@code media} looks a library item up by id: an image whose id it does not know
+     * is dropped, and every other image gets its {@code src} rebuilt from the id, whatever the request said.
+     *
+     * @return the safe HTML and the ids of the media it shows; an empty string for null, blank or HTML with neither
+     *     text nor an image (an editor's empty {@code <p></p>})
+     */
     public SanitizedHtml sanitize(String html, LongFunction<Optional<MediaAsset>> media) {
         if (html == null || html.isBlank()) {
             return new SanitizedHtml("", Set.of());
         }
+        // Jsoup only keeps relative links when it is given a base URL to resolve them against; it is never output.
         String cleaned = Jsoup.clean(html, "http://localhost/", SAFELIST, new Document.OutputSettings().prettyPrint(false));
         Document doc = Jsoup.parseBodyFragment(cleaned);
         doc.outputSettings().prettyPrint(false);
@@ -92,6 +100,7 @@ public class RichTextSanitizer {
         return doc.body().html();
     }
 
+    /** Allows a root-relative path on this site ({@code /x}, not {@code //host}) and http, https and mailto URLs. */
     private static boolean isAllowedHref(String href) {
         // Browsers treat "\\" as "/" in http(s) URLs, so "/\\host" and "\\\\host" are protocol-relative.
         String h = href.replace('\\', '/');
@@ -102,6 +111,7 @@ public class RichTextSanitizer {
         return lower.startsWith("http://") || lower.startsWith("https://") || lower.startsWith("mailto:");
     }
 
+    /** A positive media id, or empty for anything else. At most 18 digits, so {@code parseLong} cannot overflow. */
     private static Optional<Long> parseId(String s) {
         if (s == null || !s.matches("[0-9]{1,18}")) {
             return Optional.empty();

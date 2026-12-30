@@ -40,6 +40,10 @@ function isTaken(router: Router, path: string): boolean {
   })
 }
 
+/**
+ * Makes the offered components known to the app by name and puts the interface for the modules' bundles on
+ * window.AquilaAdmin. Called once, before the bundles are loaded.
+ */
 export function installPluginInterface(app: App, router: Router): void {
   // A bundle's compiled template looks components up by name at runtime. The admin's own screens don't need this: the
   // Nuxt UI Vite plugin adds an import to each file for the components it uses, but it never sees a bundle's files.

@@ -10,9 +10,11 @@ export const useTypes = defineStore('types', {
     sorted: (state) => [...state.items].sort((a, b) => a.plural.localeCompare(b.plural, undefined, { sensitivity: 'base' })),
   },
   actions: {
+    /** Fetches every content type from the server, replacing the ones held here. */
     async load() {
       this.items = await endpoints.listTypes()
     },
+    /** The loaded type with this apiId; undefined when there is none, or while the types have not arrived. */
     byApiId(apiId: string): TypeView | undefined {
       return this.items.find((t) => t.apiId === apiId)
     },

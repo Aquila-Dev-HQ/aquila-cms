@@ -14,7 +14,9 @@ import java.util.Set;
  */
 abstract class ListConverter implements FieldConverter {
 
+    // The converter for a single element.
     private final FieldConverter one;
+    // The error for a request value that is not a list.
     private final String notAListMessage;
 
     ListConverter(FieldConverter one, String notAListMessage) {
@@ -22,6 +24,7 @@ abstract class ListConverter implements FieldConverter {
         this.notAListMessage = notAListMessage;
     }
 
+    /** Each element in its read shape, in order, without the ones the single converter hides. Null reads as empty. */
     @Override
     public Object read(Object entityValue, CmsFieldDescriptor f, ReadContext ctx) {
         List<Object> out = new ArrayList<>();
@@ -34,6 +37,10 @@ abstract class ListConverter implements FieldConverter {
         return out;
     }
 
+    /**
+     * Null becomes an empty list and anything but a list is refused. An element the single converter refuses stops the
+     * whole value with that element's message; null elements are dropped.
+     */
     @Override
     public Object write(Object requestValue, CmsFieldDescriptor f, WriteContext ctx) {
         if (requestValue == null) {
@@ -53,11 +60,13 @@ abstract class ListConverter implements FieldConverter {
         return new ArrayList<>(out);
     }
 
+    /** Each element in its request shape (its id), in order; an empty list for null. */
     @Override
     public Object toRequest(Object entityValue, CmsFieldDescriptor f) {
         return elements(entityValue).stream().map(e -> one.toRequest(e, f)).toList();
     }
 
+    /** What every element refers to, in order, each target once. */
     @Override
     public Set<TargetRef> references(Object entityValue, CmsFieldDescriptor f, CmsTypeRegistry types) {
         Set<TargetRef> out = new LinkedHashSet<>();
@@ -67,6 +76,7 @@ abstract class ListConverter implements FieldConverter {
         return out;
     }
 
+    /** The entity value as a list, with null as the empty list. */
     private static List<?> elements(Object entityValue) {
         return entityValue == null ? List.of() : (List<?>) entityValue;
     }

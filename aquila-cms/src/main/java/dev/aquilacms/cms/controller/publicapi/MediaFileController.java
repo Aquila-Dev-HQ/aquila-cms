@@ -25,6 +25,7 @@ public class MediaFileController {
 
     // ResponseEntity lets the method set status, headers and body together (instead of only returning a body).
     // Returning a Resource streams the file from disk rather than loading it into memory.
+    /** Streams the file with the content type recorded at upload, cacheable for a day. 404 for an unknown id. */
     @GetMapping("/cms/media/{id}/{filename}")
     public ResponseEntity<Resource> file(@PathVariable long id, @PathVariable String filename) throws IOException {
         MediaAsset asset = service.get(id); // unknown id -> CmsNotFoundException -> 404 problem

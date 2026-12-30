@@ -1,5 +1,6 @@
 // Conversions between the ISO instant the server stores and the local date and time the user edits.
 
+/** A date and time in the browser's time zone. `month` counts from 1, unlike a Date's. */
 export interface LocalParts {
   year: number
   month: number
@@ -8,6 +9,7 @@ export interface LocalParts {
   minute: number
 }
 
+/** The local date and time of an ISO instant, or null when the string is not a date. */
 export function toLocalParts(iso: string): LocalParts | null {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return null
